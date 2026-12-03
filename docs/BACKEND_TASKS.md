@@ -4,6 +4,23 @@
 
 The first live integration milestone is a project created in React, saved by Java and reopened after a Java restart. This exercises HTTP, validation and file persistence before AI credentials are needed. The [frontend task list](FRONTEND_TASKS.md) identifies the screen that consumes each later operation.
 
+## Report checkpoints for the four-person team
+
+The person or agent completing a task updates the applicable report material after verifying it. Coordinate shared edits with the other contributors, and record the actual contributor and work for the final individual-contribution section. The four team members can divide ownership as they choose. An agent assists its assigned contributor.
+
+Document the code and behaviour that exist at that checkpoint. Replace proposed examples with real excerpts and source locations as they become available. Leave unavailable screenshots and unverified requirements pending. Follow the matching [frontend report checkpoints](FRONTEND_TASKS.md#report-checkpoints-for-the-four-person-team) for integrated features.
+
+| After completing | Update in `docs/report/` |
+|---|---|
+| BE-01 | Update [class-diagram.mmd](report/class-diagram.mmd), [class-descriptions.md](report/class-descriptions.md) and [implementation-summary.md](report/implementation-summary.md) §3.5 with the actual handler and HTTP connection. Keep the editable `class-diagram.drawio` aligned when the diagram changes. |
+| BE-02 | Update both class diagrams and class descriptions. Replace proposed inheritance and array examples in [fop-requirements.md](report/fop-requirements.md) §§2.3 and 3.1 with actual declarations, overrides and verified code excerpts. |
+| BE-03 | Update [file-persistence.md](report/file-persistence.md) §§2.4 and 3.4 with actual formats, example entries and restart behaviour. Update the class documents for the implemented persistence component. Add restart evidence when it can be captured. |
+| BE-04–BE-06 | Update implementation-summary.md §3.2 with actual CRUD methods and business rules. Update the class documents and relevant file examples if the implementation has changed the design. |
+| BE-07–BE-09 | Update the class documents and implementation-summary.md §3.6 with the actual AI integration, scene input, breakdown, context and description outputs. Record exceptions in fop-requirements.md §3.3 as they are implemented and verified. |
+| BE-10 | Update file-persistence.md with actual PNG paths and image association behaviour. Add image generation and failure evidence to implementation-summary.md §§3.6 and 4 with FE-08. |
+| BE-11 | Update fop-requirements.md §2.3 with the actual polymorphic export call, and file-persistence.md with an actual export example. Add the report and image-reference evidence to implementation-summary.md Fig. 4.7 with FE-09. |
+| BE-12 | Complete verified exception throw/catch details and the restart evidence. With FE-10, record pass/fail results and evidence in the [requirements checklist](report/implementation-summary.md#5-requirements-checklist). Add real challenges, resolutions and contributor details for the final report. |
+
 ## Phase 1 · Establish the server, records and storage
 
 - [ ] **BE-01 · Start the Java HTTP server and implement request handling.** Bind `com.sun.net.httpserver.HttpServer` to loopback. Register `ApiHandler`, implement `HttpHandler.handle(HttpExchange)`, and establish JSON parsing, typed responses, empty 204 responses and the exception-to-status mappings in the design.

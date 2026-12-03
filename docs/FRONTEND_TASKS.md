@@ -4,6 +4,21 @@
 
 React owns navigation, form drafts and request feedback. Java owns saved records, validation, AI calls, local images and export. Follow the [user flow](USER_FLOW.md) for the creator’s two review steps and the [backend task list](BACKEND_TASKS.md) for the corresponding Java work.
 
+## Report checkpoints for the four-person team
+
+The person or agent completing a task updates the applicable report material after verifying it. Coordinate shared edits with the other contributors, and record the actual contributor and work for the final individual-contribution section. The four team members can divide ownership as they choose. An agent assists its assigned contributor.
+
+Use actual implementation details and observed results. Keep unfinished evidence labelled pending, and change a report checklist answer only after its requirement has been demonstrated. If a screenshot depends on an unfinished backend task, record it as pending and return to it at the integration checkpoint. Follow the matching [backend report checkpoints](BACKEND_TASKS.md#report-checkpoints-for-the-four-person-team) when both sides contribute.
+
+| After completing | Update in `docs/report/` |
+|---|---|
+| FE-01–FE-02, once the first Java connection works | Update [implementation-summary.md](report/implementation-summary.md) §3.5 with the actual frontend tools, API module and connection. Capture the exchange for Fig. 4.6 when it can be demonstrated. |
+| FE-03–FE-04 | Update §3.5 with the actual project and scene screens and navigation. Add project and scene management screenshots to Figs. 4.1–4.2. |
+| FE-05–FE-07 | Update §3.5 and add the actual shot review, shared context and frame-description screenshots to Figs. 4.3–4.4. Coordinate the AI example in §3.6 with BE-08–BE-09. |
+| FE-08 | Add generated frame, regeneration and failure screenshots to Fig. 4.5 and update §3.5–3.6 with observed behaviour. Coordinate PNG details with BE-10. |
+| FE-09 | Add the export interaction and actual report capture to Fig. 4.7. Coordinate the report contents with BE-11. |
+| FE-10 | Complete the frontend evidence in §4 and the [requirements checklist](report/implementation-summary.md#5-requirements-checklist) with BE-12. Record tested results and any unresolved failures, and add verified challenges and contributions. |
+
 ## Phase 1 · Start the GUI and connect to Java
 
 - [ ] **FE-01 · Set up React, TypeScript and Vite.** Create the GUI entry point and CSS, make the projects view the first screen, and configure Vite to forward relative `/api` requests to Java on loopback.
