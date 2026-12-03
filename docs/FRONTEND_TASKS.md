@@ -1,0 +1,53 @@
+# FrameByFrame | Frontend implementation tasks
+
+**Status: 0 of 10 tasks complete.** The repository currently contains design documents. Each unchecked task is unstarted. Check it off once its acceptance criteria pass. The Java dependency listed for each feature identifies when it can be tested live. Screen and component work can begin earlier using examples from the [HTTP contract](TECHNICAL_DESIGN.md#4-http-contract).
+
+React owns navigation, form drafts and request feedback. Java owns saved records, validation, AI calls, local images and export. Follow the [user flow](USER_FLOW.md) for the creator’s two review steps and the [backend task list](BACKEND_TASKS.md) for the corresponding Java work.
+
+## Phase 1 · Start the GUI and connect to Java
+
+- [ ] **FE-01 · Set up React, TypeScript and Vite.** Create the GUI entry point and CSS, make the projects view the first screen, and configure Vite to forward relative `/api` requests to Java on loopback.
+  - **Depends on** the agreed stack. The live connection check uses BE-01 and BE-04.
+  - **Acceptance:** The development server starts, the production build passes, and the browser can fetch `/api/projects` through Vite once Java serves that route. No provider key appears in frontend configuration or bundled assets. Covers NF-01 and NF-02.
+
+- [ ] **FE-02 · Define the typed API boundary.** Add `FilmProject`, `Scene` and `Shot` types and an `api.ts` module. Handle JSON records and arrays, successful deletes with an empty body, backend errors containing `error` and `message`, and a server that cannot be reached. Type the public shot’s `imageUrl` as `string | null`.
+  - **Depends on** FE-01. Use the response shapes and status codes from BE-01.
+  - **Acceptance:** A list call returns typed records, a 204 delete completes without attempting JSON parsing, and a failed request reaches the calling view with a usable message. The client sends only editable fields and keeps local filesystem paths out of image requests.
+
+## Phase 2 · Manage projects and scenes
+
+- [ ] **FE-03 · Build project management in `ProjectsView`.** List, create, open, edit and delete projects with title, genre and synopsis. Distinguish loading, a successful empty result and a load failure. Keep an invalid form available for correction.
+  - **Depends on** FE-02. Integrate with BE-04.
+  - **Acceptance:** Create two projects, edit and reopen the first, then delete it. The second still opens with its own details. With Java unavailable, the view shows a retry action. A blank required title produces visible feedback. Covers FR-01 and NF-07.
+
+- [ ] **FE-04 · Build the project’s scene list and `SceneEditor`.** Support creating, opening, editing and deleting scenes with title, description, location, time of day and optional dialogue. Carry the selected IDs from project to scene and back.
+  - **Depends on** FE-03. Integrate with BE-05.
+  - **Acceptance:** Save a scene without dialogue. Switch between two projects, edit a scene and delete another. Each list shows only its project’s scenes, and reopening the edited scene displays the saved values. Covers FR-02.
+
+## Phase 3 · Build the storyboard and its two review steps
+
+- [ ] **FE-05 · Open or resume a scene in `StoryboardWorkspace`.** Load the scene and its ordered shots. Build a reusable `ShotCard` keyed by stable shot ID, showing its number, action, camera fields, frame description and illustration when available.
+  - **Depends on** FE-04. Integrate with the ordered read in BE-06.
+  - **Acceptance:** Open an empty scene and a partly completed scene. The first offers breakdown. The second shows its saved work, including a description awaiting an image. Switching scenes while a request is pending keeps the response associated with the correct scene. Covers FR-07 and NF-07.
+
+- [ ] **FE-06 · Request breakdown and review the camera plan.** Display AI suggestions in sequence. Allow the creator to edit the action, size, angle or movement and delete an unwanted shot. Save edits before advancing to shared context.
+  - **Depends on** FE-05, BE-06 (edits and deletion) and BE-08 (breakdown).
+  - **Acceptance:** Request a breakdown, change one angle, delete a different shot and reopen the scene. The saved angle and updated numbering appear on the correct cards. The creator can stop at this point, and a failed breakdown leaves the written scene available. Covers FR-03 and FR-07.
+
+- [ ] **FE-07 · Generate shared context and review frame descriptions.** Show the saved scene context. Request a description per selected shot; when resuming an interrupted batch, request only missing descriptions. Allow text edits to be saved before illustration.
+  - **Depends on** FE-06. Integrate with BE-09.
+  - **Acceptance:** Generate context and two descriptions. Edit one description, leave and reopen the scene, then continue. The revised text survives, and no image request occurs until the creator asks for an illustration. If one description fails, identify the affected shot and allow a retry. Covers FR-04 and FR-05.
+
+## Phase 4 · Illustrate, export and verify
+
+- [ ] **FE-08 · Display and regenerate individual images.** On request, send an image POST per selected shot. Use the `imageUrl` in each successful response to fetch its PNG. Refresh that image after regeneration, including when its URL stays the same. Show progress and failures on the affected card.
+  - **Depends on** FE-07. Integrate with BE-10.
+  - **Acceptance:** Generate two frames, save an edit to the first and regenerate it. Only that card refreshes. Force a failed regeneration, verify the previous image and text remain visible, then retry that shot. A missing PNG leaves the shot available for regeneration. Covers FR-06 and FR-08.
+
+- [ ] **FE-09 · Export the selected scene.** Add the export action to the storyboard. Display Java’s returned `reportPath` on success and the failed operation on error. Allow leaving the storyboard without exporting.
+  - **Depends on** FE-05. Integrate with BE-11. FE-08 supplies illustrated frames for the full export check.
+  - **Acceptance:** Export a reviewed scene, locate the reported `.txt` file and compare its order, edited descriptions and image references with the GUI. A failed export retains the open scene. Covers FR-09.
+
+- [ ] **FE-10 · Verify the complete workflow against the running backend.** Walk through the [PRD acceptance criteria](PRD.md) with two projects and at least two illustrated shots in one scene. Exercise input, missing-record, prerequisite, provider and file errors. Record the visible result and recovery for each.
+  - **Depends on** FE-01 through FE-09 and the live routes through BE-11. Coordinate the restart and evidence capture with BE-12.
+  - **Acceptance:** The frontend builds, the browser sends all application requests to Java, both creative reviews work, and a restart restores the edited storyboard. Confirm that one failed shot can be retried and a successful export can be opened independently. Place actual captures in the [report’s reserved figure slots](report/implementation-summary.md#4-screenshots-of-output).

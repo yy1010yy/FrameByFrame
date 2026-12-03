@@ -1,0 +1,125 @@
+---
+title: FrameByFrame Java backend — proposed class design
+---
+classDiagram
+    direction TB
+
+    class ApiHandler {
+        <<HTTP handler>>
+        -StoryboardService service
+        +ApiHandler(StoryboardService service)
+        +handle(HttpExchange exchange) void
+    }
+    class HttpHandler {
+        <<JDK interface>>
+        +handle(HttpExchange exchange) void
+    }
+    class StoryboardService {
+        <<application service>>
+        -StoryboardData data
+        -AiClient ai
+        -FileStore files
+        +StoryboardService(StoryboardData data, AiClient ai, FileStore files)
+        +generateBreakdown(String sceneId) Shot[]
+        +generateContext(String sceneId) Scene
+        +generateDescription(String shotId) Shot
+        +generateImage(String shotId) Shot
+        +exportScene(String sceneId) String
+    }
+    class AiClient {
+        <<AI integration>>
+        +suggestShots(Scene scene) Shot[]
+        +describeContext(Scene scene, Shot[] shots, int shotCount) String
+        +describeFrame(Scene scene, Shot shot) String
+        +illustrateFrame(Scene scene, Shot shot) byte[]
+    }
+    class FileStore {
+        <<file persistence>>
+        -Path dataDirectory
+        +FileStore(Path dataDirectory)
+        +load() StoryboardData
+        +save(StoryboardData candidate) void
+        +writeImage(String shotId, byte[] png) String
+        +readImage(String imagePath) byte[]
+        +writeReport(String sceneId, String text) String
+    }
+    class StoryboardData {
+        <<record storage>>
+        -FilmProject[] projects
+        -int projectCount
+        -Scene[] scenes
+        -int sceneCount
+        -Shot[] shots
+        -int shotCount
+        +findShot(String id) Shot
+        +shotsForScene(String sceneId) Shot[]
+    }
+    class ReportEntry {
+        <<abstract>>
+        +appendToReport(StringBuilder out) void*
+    }
+    class FilmProject {
+        <<entity>>
+        +String id
+        +String title
+        +String genre
+        +String synopsis
+        +appendToReport(StringBuilder out) void
+    }
+    class Scene {
+        <<entity>>
+        +String id
+        +String projectId
+        +String title
+        +String description
+        +String location
+        +String timeOfDay
+        +String dialogue
+        +String visualContext
+        +appendToReport(StringBuilder out) void
+    }
+    class Shot {
+        <<entity>>
+        +String id
+        +String sceneId
+        +int shotNumber
+        +String description
+        +String shotSize
+        +String cameraAngle
+        +String cameraMovement
+        +String frameDescription
+        +String imagePath
+        +appendToReport(StringBuilder out) void
+    }
+
+    HttpHandler <|.. ApiHandler
+    ApiHandler --> StoryboardService
+    StoryboardService --> StoryboardData
+    StoryboardService --> AiClient
+    StoryboardService --> FileStore
+    StoryboardService ..> ReportEntry : exports
+    FileStore ..> StoryboardData : loads and saves
+    ReportEntry <|-- FilmProject
+    ReportEntry <|-- Scene
+    ReportEntry <|-- Shot
+    FilmProject "1" --> "0..*" Scene : projectId
+    Scene "1" --> "0..*" Shot : sceneId
+
+    class Exception {
+        <<JDK class>>
+    }
+    class InvalidInputException
+    class RecordNotFoundException
+    class InvalidStoryboardException
+    class AIServiceException
+    class DataPersistenceException
+    Exception <|-- InvalidInputException
+    Exception <|-- RecordNotFoundException
+    Exception <|-- InvalidStoryboardException
+    Exception <|-- AIServiceException
+    Exception <|-- DataPersistenceException
+    StoryboardService ..> InvalidStoryboardException : throws
+    AiClient ..> AIServiceException : throws
+    FileStore ..> DataPersistenceException : throws
+    ApiHandler ..> InvalidInputException : rejects invalid input
+    StoryboardData ..> RecordNotFoundException : lookup fails
