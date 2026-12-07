@@ -1,6 +1,6 @@
 # FrameByFrame | Backend implementation tasks
 
-**Status: 3 of 12 tasks complete.** Each unchecked task is unstarted. Check it off once its acceptance criteria pass. Implement the Java classes against the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd). All routes below are relative to `/api`.
+**Status: 4 of 12 tasks complete.** Each unchecked task is unstarted. Check it off once its acceptance criteria pass. Implement the Java classes against the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd). All routes below are relative to `/api`.
 
 Use the [proposed backend package layout](TECHNICAL_DESIGN.md#proposed-backend-package-layout) to locate the classes for your task and see how a request passes between them.
 
@@ -44,9 +44,11 @@ Document the code and behaviour that exist at that checkpoint. Replace proposed 
 
 ## Phase 2 · Expose project, scene and shot operations
 
-- [ ] **BE-04 · Implement project management.** Wire list/create at `/projects` and read/update/delete at `/projects/{id}` through `StoryboardService`. Validate input, assign IDs in Java and commit changes through `FileStore`. Deleting a project removes its descendant records together.
+- [x] **BE-04 · Implement project management.** Wire list/create at `/projects` and read/update/delete at `/projects/{id}` through `StoryboardService`. Validate input, assign IDs in Java and commit changes through `FileStore`. Deleting a project removes its descendant records together.
   - **Depends on** BE-01 through BE-03. First live handoff to FE-03.
   - **Acceptance:** Create two projects, update one, restart Java and reopen it under its original ID. Delete it and confirm the other remains. Check 201 on creation, 400 for a blank title, 404 for an unknown ID and 204 on deletion. Covers FR-01.
+  - **Verified** over HTTP with a Java 25 restart, a seeded snapshot for descendant removal, and a forced save failure. [Project CRUD methods and evidence](report/implementation-summary.md#32-key-methods-and-business-rules)
+  - **Contribution record:** Codex implemented the project routes and service methods, checked the HTTP and restart behaviour, and updated the report and code notes.
 
 - [ ] **BE-05 · Implement scene management.** Add list/create at `/projects/{id}/scenes` and read/update/delete at `/scenes/{id}`. Resolve the parent from the route. Preserve optional dialogue and keep user-editable fields separate from generated context.
   - **Depends on** BE-04. Handoff to FE-04.

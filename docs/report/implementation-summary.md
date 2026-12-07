@@ -1,6 +1,6 @@
 # FrameByFrame | Implementation report draft
 
-**Evidence status:** The Java HTTP layer is implemented and its local HTTP checks are recorded in §3.5. The later workflow, images and persistence are planned. Sections 4 and 5 reserve space for integrated results.
+**Evidence status:** BE-04 verifies project management through the Java API. The snapshot and restart evidence is in the [file persistence report](file-persistence.md). Sections 4 and 5 reserve space for the integrated frontend, AI and image workflow.
 
 | Other report sections | Supporting document |
 |---|---|
@@ -10,19 +10,25 @@
 
 ## 3.2 Key methods and business rules
 
-| Proposed method or operation | What it does and the rule it enforces |
+| Method or operation | What it does and the rule it enforces |
 |---|---|
 | `ApiHandler.handle(exchange)` | Dispatches the HTTP method, API-relative path and body stream. Sends a JSON response or an empty 204 and translates custom exceptions to HTTP errors. |
-| Project and scene edits and deletions in `StoryboardService` | Validate the record and its parent before applying edits. Removing a project removes its scenes and shots in the same save. Deleting a shot closes the numbering gap only in its scene. Concrete CRUD method names are pending implementation. |
+| `ApiRoutes.dispatch(method, path, body)` | Dispatches health and the five project operations. The create and update routes read the three editable string fields, then call the service. |
+| `StoryboardService.listProjects()` and `getProject(id)` | Return committed projects in storage order or read one project by ID. A missing ID gives HTTP 404. |
+| `StoryboardService.createProject(title, genre, synopsis)` and `updateProject(id, title, genre, synopsis)` | Require a nonblank title and supplied genre and synopsis. Java generates a UUID on creation. Updates keep the existing ID. The methods return after the snapshot commit succeeds. |
+| `StoryboardService.deleteProject(id)` | Removes the project, its scenes and their shots from the candidate and commits them in one snapshot. The API returns an empty 204 after the save succeeds. |
+| Scene and shot edits and deletions, planned for BE-05 and BE-06 | Validate the record and its ownership before editing. Deleting a shot closes the numbering gap within its scene. |
 | `StoryboardData.findShot(id)` and `shotsForScene(sceneId)` | Find one shot by stable ID or return the requested scene’s shots in display order. The shot number can change while its ID and image association stay stable. |
-| `StoryboardService.generateBreakdown(sceneId)` | Requires saved scene text. Requests approximately 3–5 suggestions, validates the response, assigns IDs and shot numbers, then saves the set together for review. An existing shot plan prevents a repeated breakdown from overwriting edits. |
+| `StoryboardService.generateBreakdown(sceneId)`, planned for BE-08 | Requires saved scene text. Requests approximately 3–5 suggestions, validates the response, assigns IDs and shot numbers, then saves the set together for review. An existing shot plan prevents a repeated breakdown from overwriting edits. |
 | `generateContext(sceneId)` | Requires at least one shot. Saves one visual context on the scene for all its descriptions and illustrations. |
 | `generateDescription(shotId)` | Requires scene context. Combines it with the selected shot’s saved action and camera choices. The resulting description is editable before illustration. |
 | `generateImage(shotId)` | Requires both scene context and a saved frame description. Stores a fresh PNG, commits its reference on the selected shot, then returns the result. Regeneration follows the same path. Other shots retain their illustrations. |
 | `exportScene(sceneId)` | Selects the parent project, the scene and its ordered shots. Uses their report overrides to assemble a readable text export, including references to available images. |
 | `FileStore.load()`, `save(candidate)`, `writeImage`, `readImage` and `writeReport` | Restore valid records, commit updates and resolve local files. The write order and failure behaviour are specified in [section 3.4](file-persistence.md#34-file-input-and-output). |
 
-**Illustrative Java fragments.** The first shows a guard after loading the selected scene and shot. The second shows the commit point once a complete candidate state is ready. The exception constructor and local variable names are illustrative.
+**Project HTTP verification.** A Java 25 check created two projects, updated one, and reopened it after a process restart under the same ID. A seeded snapshot verified that deletion removed only the selected project's scenes and shots. A write failure forced with a Windows file lock returned 500 and preserved the previous data. The check also observed 201 on creation, 400 for invalid input, 404 for an unknown ID and a response body of zero bytes on 204.
+
+**Planned image generation guard.** The following fragment illustrates the prerequisite check for a scene and shot.
 
 ```java
 if (scene.visualContext.isBlank() || shot.frameDescription.isBlank()) {
@@ -34,16 +40,16 @@ String imagePath = files.writeImage(shot.id, png);
 ```
 
 ```java
-// candidate contains the edited shot and its new image path.
-files.save(candidate);
-data = candidate;
+StoryboardData next = candidate.copy();
+files.save(next);
+committed = next;
 ```
 
-If saving the snapshot throws, control never reaches the assignment. The previous in-memory shot remains readable. The array and export-loop examples appear in [sections 3.1 and 2.3](fop-requirements.md). Replace the fragments with source excerpts and file locations after implementation.
+The second fragment is the current commit point in [`StoryboardService.mutate`](../../backend/src/main/java/com/framebyframe/storyboard/StoryboardService.java). If saving throws, the previous state remains readable. The array and report examples appear in [sections 3.1 and 2.3](fop-requirements.md).
 
 ## 3.5 Frontend and connection to the backend
 
-[`Main.start`](../../backend/src/main/java/com/framebyframe/Main.java) binds Java’s `HttpServer` to `127.0.0.1` and registers [`ApiHandler`](../../backend/src/main/java/com/framebyframe/ApiHandler.java) at `/api`. The default port is 8080. With JDK 25, import `backend/pom.xml` into IntelliJ and run `com.framebyframe.Main`. Open `http://127.0.0.1:8080/api/health` to check the connection.
+[`Main.start`](../../backend/src/main/java/com/framebyframe/Main.java) binds Java’s `HttpServer` to `127.0.0.1` and registers [`ApiHandler`](../../backend/src/main/java/com/framebyframe/api/ApiHandler.java) at `/api`. The default port is 8080. With JDK 25, import `backend/pom.xml` into IntelliJ and run `com.framebyframe.Main`. Open `http://127.0.0.1:8080/api/health` to check the connection.
 
 ```java
 HttpServer server = HttpServer.create(new InetSocketAddress(loopback, port), 0);
@@ -51,7 +57,7 @@ server.createContext("/api", handler);
 server.start();
 ```
 
-The running entry point returned 200 with `{"status":"ok"}` for `GET /api/health` and a JSON 404 for `GET /api/unknown`. Temporary HTTP routes using the same handler verified a typed UTF-8 JSON round trip, 400 with `error` and `message` for malformed input, and a bodyless 204 for a successful delete. They also verified 409 for a storyboard conflict, 502 for a provider failure, 500 for a failed save and 503 for an unavailable store. These routes exercised the HTTP layer with fixture data. Project CRUD and the browser connection are later checkpoints.
+The running entry point returned 200 with `{"status":"ok"}` for `GET /api/health` and a JSON 404 for `GET /api/unknown`. The BE-01 fixture routes checked the error mappings. BE-04 uses [`ApiRoutes`](../../backend/src/main/java/com/framebyframe/api/ApiRoutes.java) to serve project CRUD on the regular Java entry point. The browser connection is the FE-03 handoff.
 
 The planned GUI uses **React, TypeScript and Vite** with HTML and CSS. The creator starts in `ProjectsView`, opens or creates a film project, then selects or writes a scene in `SceneEditor`. In `StoryboardWorkspace`, the creator reviews the shot breakdown, generates shared context and frame descriptions, and edits the descriptions before requesting images. A `ShotCard` presents each frame’s camera choices, text, image and current operation status. From the storyboard, the creator can revise one frame, export the selected scene or return later.
 

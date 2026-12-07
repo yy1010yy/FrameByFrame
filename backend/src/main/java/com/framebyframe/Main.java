@@ -1,9 +1,8 @@
 package com.framebyframe;
 
 import com.framebyframe.api.ApiHandler;
-import com.framebyframe.api.ApiResponse;
+import com.framebyframe.api.ApiRoutes;
 import com.framebyframe.exception.DataPersistenceException;
-import com.framebyframe.exception.RecordNotFoundException;
 import com.framebyframe.persistence.FileStore;
 import com.framebyframe.storyboard.StoryboardService;
 import com.sun.net.httpserver.HttpServer;
@@ -30,8 +29,7 @@ public final class Main {
         } catch (DataPersistenceException failure) {
             failure.printStackTrace(System.err);
         }
-        HttpServer server = start(port, new ApiHandler(
-                (method, path, body) -> dispatch(method, path, storyboard)));
+        HttpServer server = start(port, new ApiHandler(new ApiRoutes(storyboard)));
         System.out.println("FrameByFrame API listening at http://127.0.0.1:"
                 + server.getAddress().getPort() + "/api");
     }
@@ -44,28 +42,4 @@ public final class Main {
         return server;
     }
 
-    private static ApiResponse dispatch(String method, String path, StoryboardService storyboard)
-            throws RecordNotFoundException, DataPersistenceException {
-        if ("GET".equals(method) && "/health".equals(path)) {
-            return ApiResponse.json(200, json -> {
-                json.writeStartObject();
-                json.writeStringField("status", "ok");
-                json.writeEndObject();
-            });
-        }
-        if (isDataPath(path)) {
-            storyboard.requireAvailable();
-        }
-        throw new RecordNotFoundException("API route not found.");
-    }
-
-    private static boolean isDataPath(String path) {
-        String[] roots = {"/projects", "/scenes", "/shots"};
-        for (String root : roots) {
-            if (path.equals(root) || path.startsWith(root + "/")) {
-                return true;
-            }
-        }
-        return false;
-    }
 }
