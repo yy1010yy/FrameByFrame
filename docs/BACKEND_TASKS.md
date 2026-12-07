@@ -1,6 +1,6 @@
 # FrameByFrame | Backend implementation tasks
 
-**Status: 1 of 12 tasks complete.** Each unchecked task is unstarted. Check it off once its acceptance criteria pass. Implement the Java classes against the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd). All routes below are relative to `/api`.
+**Status: 2 of 12 tasks complete.** Each unchecked task is unstarted. Check it off once its acceptance criteria pass. Implement the Java classes against the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd). All routes below are relative to `/api`.
 
 Use the [proposed backend package layout](TECHNICAL_DESIGN.md#proposed-backend-package-layout) to locate the classes for your task and see how a request passes between them.
 
@@ -30,9 +30,11 @@ Document the code and behaviour that exist at that checkpoint. Replace proposed 
   - **Acceptance:** Java starts locally and dispatches a request under `/api`. An unknown route returns 404. As feature routes are registered, malformed JSON returns 400 with `error` and `message`, and a successful delete returns an empty 204. Covers NF-01 and NF-05.
   - **Verified** through the running server and temporary HTTP routes. See [implementation summary §3.5](report/implementation-summary.md#35-frontend-and-connection-to-the-backend).
 
-- [ ] **BE-02 · Implement model classes, typed arrays and stable identities.** Define `FilmProject`, `Scene` and `Shot` as subclasses of abstract `ReportEntry`, each overriding `appendToReport(StringBuilder out)`. Give `StoryboardData` typed arrays with `projectCount`, `sceneCount` and `shotCount`. Implement append, growth, lookup by ID, replacement, removal and ordered child selection.
+- [x] **BE-02 · Implement model classes, typed arrays and stable identities.** Define `FilmProject`, `Scene` and `Shot` as subclasses of abstract `ReportEntry`, each overriding `appendToReport(StringBuilder out)`. Give `StoryboardData` typed arrays with `projectCount`, `sceneCount` and `shotCount`. Implement append, growth, lookup by ID, replacement, removal and ordered child selection.
   - **Depends on** the record and class designs. Can start alongside BE-01.
   - **Acceptance:** Fill and grow an array, remove a middle element and find the next record by its original ID. Counts match occupied slots and the vacated slot is clear. No Java Collections Framework container stores application records. A call through a `ReportEntry` reference produces distinct project, scene and shot text. Covers NF-03 and NF-04.
+  - **Verified** with an in-memory Java 25 check. See [inheritance and polymorphism](report/fop-requirements.md#23-inheritance-and-polymorphism) and [arrays and counters](report/fop-requirements.md#31-use-of-arrays-and-counters). The integrated export is planned for BE-11.
+  - **Contribution record:** Codex implemented the record classes and array storage, ran the in-memory acceptance checks, and updated the class diagrams, report and code notes.
 
 - [ ] **BE-03 · Implement snapshot save and startup reload.** Use `FileStore` for a UTF-8 `storyboard.txt` containing one tagged JSON record per line. Load into temporary arrays and validate IDs, parent links, numbering and relative paths. Serialise mutations, write a candidate snapshot to a temporary sibling file, then atomically replace the saved file before publishing the candidate.
   - **Depends on** BE-02. See the [file formats and restart rules](report/file-persistence.md).
