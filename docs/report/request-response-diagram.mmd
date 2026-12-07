@@ -114,8 +114,9 @@ sequenceDiagram
         else Update
             StoryboardService->>StoryboardData: replaceProject(project) with the same ID
         else Delete
-            StoryboardService->>StoryboardData: removeProject(id), scenesForProject(id), shotsForScene(sceneId)
-            StoryboardService->>StoryboardData: removeShot(shotId) and removeScene(sceneId)
+            StoryboardService->>StoryboardData: removeProject(id), then scenesForProject(id)
+            StoryboardService->>StoryboardService: removeSceneWithShots(candidate, sceneId) for each scene
+            StoryboardService->>StoryboardData: removeScene(sceneId), then remove its shots
         end
         StoryboardService->>StoryboardData: candidate.copy()
         StoryboardData-->>StoryboardService: Independent state to save and publish
@@ -136,13 +137,13 @@ sequenceDiagram
     %% Page: 5. Error responses|See where failures originate and how they become HTTP responses
     rect rgb(240, 245, 251)
         Note over ApiHandler,FileStore: Each branch is a separate request outcome
-        alt Request or project fields are invalid
-            JsonRequests-->>ApiRoutes: InvalidInputException from JSON or readProjectFields()
+        alt Request, project fields or scene fields are invalid
+            JsonRequests-->>ApiRoutes: InvalidInputException from JSON or the field reader
             Note over ApiRoutes,StoryboardService: Service field validation can also throw InvalidInputException
             ApiRoutes-->>ApiHandler: Propagate InvalidInputException
             ApiHandler->>ApiResponse: error(400, INVALID_INPUT, message)
-        else Route or project ID is unknown
-            ApiRoutes-->>ApiHandler: RecordNotFoundException from routing or project lookup
+        else Route, project ID or scene ID is unknown
+            ApiRoutes-->>ApiHandler: RecordNotFoundException from routing or record lookup
             ApiHandler->>ApiResponse: error(404, NOT_FOUND, message)
         else Startup data is unavailable
             StoryboardService-->>ApiRoutes: requireAvailable() throws the retained load error
@@ -156,4 +157,33 @@ sequenceDiagram
         end
         ApiHandler->>ApiResponse: send(exchange)
         ApiResponse-->>Client: HTTP error with JSON error and message fields
+    end
+
+    %% Page: 6. Scene management|See how scene routes resolve ownership, preserve context and remove shots
+    rect rgb(240, 245, 251)
+        Client->>HttpServer: Send a scene request under /api
+        HttpServer->>ApiHandler: handle(HttpExchange)
+        ApiHandler->>ApiRoutes: Dispatch method, path and body after removing the /api prefix
+        ApiRoutes->>StoryboardService: requireAvailable()
+        alt GET /api/projects/P1/scenes or GET /api/scenes/S1
+            ApiRoutes->>StoryboardService: listScenes(projectId) or getScene(sceneId)
+            StoryboardService->>StoryboardData: Check the parent and filter by project, or find the scene by ID
+            StoryboardService-->>ApiRoutes: Return committed scenes or the requested scene
+        else POST /api/projects/P1/scenes or PUT /api/scenes/S1
+            ApiRoutes->>JsonRequests: Parse editable fields with readSceneFields
+            JsonRequests-->>ApiRoutes: Return fields, including optional dialogue
+            ApiRoutes->>StoryboardService: createScene(projectId, ...) or updateScene(sceneId, ...)
+            StoryboardService->>StoryboardData: On create, verify the parent and append a scene with a UUID
+            StoryboardService->>StoryboardData: On update, replace editable values and retain ID, project ID and visual context
+            StoryboardService->>FileStore: Save the candidate snapshot before publishing it
+            StoryboardService-->>ApiRoutes: Return the saved scene
+        else DELETE /api/scenes/S1
+            ApiRoutes->>StoryboardService: deleteScene(sceneId)
+            StoryboardService->>StoryboardData: Remove the scene and its shots from one candidate
+            StoryboardService->>FileStore: Save the candidate snapshot before publishing it
+            StoryboardService-->>ApiRoutes: Deletion complete
+        end
+        ApiRoutes-->>ApiHandler: Return 200 for GET or PUT, 201 for POST, or 204 for DELETE
+        ApiHandler->>ApiResponse: send(exchange)
+        ApiResponse-->>Client: Scene JSON on read and write, empty body on deletion
     end

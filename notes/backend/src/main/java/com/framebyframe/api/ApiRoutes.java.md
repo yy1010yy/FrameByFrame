@@ -1,6 +1,6 @@
 # ApiRoutes.java
 
-`ApiRoutes` connects HTTP requests to the Java backend's project operations. It implements `ApiHandler.Dispatcher`, whose contract is to take an HTTP method, an API-relative path and a body stream, then return an `ApiResponse`. BE-04 implements health and the five project routes.
+`ApiRoutes` connects health, project and scene requests to the Java backend. It implements `ApiHandler.Dispatcher`, whose contract is to take an HTTP method, an API-relative path and a body stream, then return an `ApiResponse`.
 
 ## How the classes work together
 
@@ -9,23 +9,24 @@
 | `Main` | Creates one `StoryboardService`, passes it to `new ApiRoutes(storyboard)`, and gives that dispatcher to `ApiHandler`. |
 | `ApiHandler` | Receives the HTTP exchange, removes the `/api` prefix, and calls `dispatch(method, path, body)`. It sends the returned response and translates recognised exceptions into HTTP errors. |
 | `JsonRequests` and Jackson Core | `JsonRequests.readObject` opens a Jackson `JsonParser`, checks that the body contains one JSON object, and calls the route's field reader. Jackson detects duplicate fields. The `JsonGenerator` supplied during response writing escapes strings and produces JSON. |
-| `StoryboardService` | Checks whether the store loaded, reads projects from the committed state and applies edits. It validates the project fields, assigns IDs on creation, and handles deletion of descendant records. |
+| `StoryboardService` | Checks whether the store loaded, reads committed projects and scenes, validates editable fields, assigns IDs and handles deletion of descendant records. |
 | `StoryboardData` and `FileStore` | The service reads records from `StoryboardData`. On a write, it saves the candidate through `FileStore` before publishing the new state. The routes use both through the service. |
 | `FilmProject` | The model the service returns. The route turns its `id`, `title`, `genre` and `synopsis` into a JSON object using `writeProject`. |
+| `Scene` | The model returned for scene requests. `writeScene` includes the saved ownership, editable fields and generated context. |
 | `ApiResponse` | Holds the status and, for JSON, a function that writes the body. `ApiHandler` calls `send` on the response to write it to the HTTP exchange. |
 
 See the companion notes for [Main](../Main.java.md), [ApiHandler](ApiHandler.java.md), [JsonRequests](JsonRequests.java.md), [ApiResponse](ApiResponse.java.md), [StoryboardService](../storyboard/StoryboardService.java.md) and [FileStore](../persistence/FileStore.java.md).
 
 ## Constructor and routing
 
-**`ApiRoutes(storyboard)`** stores the shared service in the `storyboard` field. All project requests handled by this dispatcher use that instance, including its committed data and mutation lock.
+**`ApiRoutes(storyboard)`** stores the shared service in the `storyboard` field. Project and scene requests use that instance, including its committed data and mutation lock.
 
 **`dispatch(method, path, body)`** receives the method, raw API-relative path and request body as an `InputStream`. For example, `GET /api/projects/P1?view=summary` arrives with method `GET` and path `/projects/P1`. The handler takes the URI's path separately from its query string.
 
 1. `GET /health` returns `200` with `{"status":"ok"}` before checking data availability.
 2. For a data path, the dispatcher calls `storyboard.requireAvailable()`. A retained startup load error propagates to the handler, which returns `503`.
-3. `PROJECTS_PATH` matches the exact collection path `/projects`. `PROJECT_PATH_PREFIX` is `/projects/`. The dispatcher matches an individual project when there is exactly one nonempty raw segment after that prefix. It uses `URI.getPath()` to decode the matched segment before looking up the ID.
-4. The dispatcher switches on the HTTP method and selects the operation below. If the path and method match no implemented operation, it throws `RecordNotFoundException`, which the handler maps to `404`.
+3. `PROJECTS_PATH` matches `/projects`. After `PROJECT_PATH_PREFIX`, one nonempty raw segment matches a project ID. A project ID followed by the exact `/scenes` suffix matches its scene collection. After `SCENE_PATH_PREFIX`, one nonempty raw segment matches a scene ID. The dispatcher checks the path shape before decoding the ID with `URI.getPath()`.
+4. `dispatchProject(method, id, body)`, `dispatchProjectScenes(method, projectId, body)` and `dispatchScene(method, id, body)` handle the methods for the matched path. An unmatched path or method throws `RecordNotFoundException`, which the handler maps to `404`.
 
 | Method and API-relative path | Service call and result |
 |---|---|
@@ -34,6 +35,11 @@ See the companion notes for [Main](../Main.java.md), [ApiHandler](ApiHandler.jav
 | `GET /projects/{id}` | Calls `storyboard.getProject(id)`. Returns `200` with the project. A missing ID gives `404`. |
 | `PUT /projects/{id}` | Reads the JSON body and calls `storyboard.updateProject(id, title, genre, synopsis)`. Returns `200` with the saved replacement under the same ID. |
 | `DELETE /projects/{id}` | Calls `storyboard.deleteProject(id)`. The service removes the project and its scenes and shots in one save. Returns `ApiResponse.noContent()` after that save succeeds, which sends an empty `204`. |
+| `GET /projects/{id}/scenes` | Calls `listScenes(projectId)` and returns `200` with the project's scenes. An existing project with no scenes returns `[]`. A missing project gives `404`. |
+| `POST /projects/{id}/scenes` | Reads the scene fields and calls `storyboard.createScene` with the project ID from the path. Returns `201` with the saved scene and its Java-generated ID. |
+| `GET /scenes/{id}` | Calls `storyboard.getScene(id)` and returns `200` with the saved scene. A missing scene gives `404`. |
+| `PUT /scenes/{id}` | Reads the scene fields and calls `storyboard.updateScene` with the scene ID from the path. Returns `200` with the saved scene. Omitted or null dialogue clears the dialogue. |
+| `DELETE /scenes/{id}` | Calls `storyboard.deleteScene(id)` and returns an empty `204` after the scene and its shot records are saved as deleted. |
 
 ## Helper methods and request data
 
@@ -45,7 +51,13 @@ See the companion notes for [Main](../Main.java.md), [ApiHandler](ApiHandler.jav
 
 **`writeProject(json, project)`** takes an open Jackson `JsonGenerator` and one `FilmProject`. It writes an object with `id`, `title`, `genre` and `synopsis`. The same writer is used for single-project responses and each element of a project list.
 
-**`isDataPath(path)`** compares the path with `/projects`, `/scenes` and `/shots`, including child paths under each root. The slash boundary keeps paths such as `/projects-old` outside the check. Scene and shot paths already use this availability check. Their operations are scheduled for BE-05 and BE-06.
+**`listScenes(projectId)`** obtains the committed `Scene[]` for the given project from the service and builds a `200` response. Its body writer calls `writeScene` for each item in storage order. A missing project propagates `RecordNotFoundException`.
+
+**`readSceneFields(json)`** reads a scene creation or replacement request through `JsonRequests.readObject`. It accepts strings for `title`, `description`, `location`, `timeOfDay` and `dialogue`, and also accepts JSON `null` for dialogue. Unsupported fields, including `id`, `projectId` and `visualContext`, and invalid types produce `InvalidInputException`. The returned `SceneFields` record carries the five editable values to the route. Omitted fields arrive as `null` for service validation or optional dialogue storage.
+
+**`writeScene(json, scene)`** writes the saved `id`, `projectId`, `title`, `description`, `location`, `timeOfDay`, `dialogue` and `visualContext`. It emits JSON `null` for optional fields without a saved value. The same writer handles individual responses and scene lists.
+
+**`isDataPath(path)`** compares the path with `/projects`, `/scenes` and `/shots`, including child paths under each root. The slash boundary keeps paths such as `/projects-old` outside the check. Shot operations are scheduled for BE-06.
 
 ## Example of a project update
 

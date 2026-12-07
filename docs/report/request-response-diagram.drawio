@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="eyebrow" value="FRAMEBYFRAME API  /  BE-04" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#526781;fontSize=14;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="36" y="16" width="400" height="22" as="geometry"/></mxCell>
+        <mxCell id="eyebrow" value="FRAMEBYFRAME API  /  BE-05" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#526781;fontSize=14;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="36" y="16" width="400" height="22" as="geometry"/></mxCell>
         <mxCell id="title" value="1. Start here" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#14263B;fontSize=29;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="36" y="41" width="2020" height="35" as="geometry"/></mxCell>
         <mxCell id="subtitle" value="How Main connects the HTTP handler to the route implementation" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=17;" vertex="1" parent="1"><mxGeometry x="36" y="79" width="2020" height="24" as="geometry"/></mxCell>
         <mxCell id="legend" value="Solid → call or request     Dashed ⇢ return, error or HTTP response" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=13;" vertex="1" parent="1"><mxGeometry x="36" y="1057" width="2020" height="20" as="geometry"/></mxCell>
@@ -17,7 +17,7 @@
         <mxCell id="line-ApiHandler" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="743" y="176" width="2" height="877" as="geometry"/></mxCell>
         <mxCell id="header-ApiRoutes" value="&lt;b&gt;ApiRoutes&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Route selection&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="938" y="119" width="216" height="52" as="geometry"/></mxCell>
         <mxCell id="line-ApiRoutes" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1045" y="176" width="2" height="877" as="geometry"/></mxCell>
-        <mxCell id="header-StoryboardService" value="&lt;b&gt;StoryboardService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Project rules and saves&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1240" y="119" width="216" height="52" as="geometry"/></mxCell>
+        <mxCell id="header-StoryboardService" value="&lt;b&gt;StoryboardService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Project and scene rules&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1240" y="119" width="216" height="52" as="geometry"/></mxCell>
         <mxCell id="line-StoryboardService" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1347" y="176" width="2" height="877" as="geometry"/></mxCell>
         <mxCell id="header-FileStore" value="&lt;b&gt;FileStore&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Snapshot persistence&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1542" y="119" width="216" height="52" as="geometry"/></mxCell>
         <mxCell id="line-FileStore" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1649" y="176" width="2" height="877" as="geometry"/></mxCell>
@@ -55,7 +55,7 @@
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="eyebrow" value="FRAMEBYFRAME API  /  BE-04" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#526781;fontSize=14;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="36" y="16" width="400" height="22" as="geometry"/></mxCell>
+        <mxCell id="eyebrow" value="FRAMEBYFRAME API  /  BE-05" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#526781;fontSize=14;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="36" y="16" width="400" height="22" as="geometry"/></mxCell>
         <mxCell id="title" value="2. Health and reads" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#14263B;fontSize=29;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="36" y="41" width="2020" height="35" as="geometry"/></mxCell>
         <mxCell id="subtitle" value="Follow GET requests from the browser to the committed data" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=17;" vertex="1" parent="1"><mxGeometry x="36" y="79" width="2020" height="24" as="geometry"/></mxCell>
         <mxCell id="legend" value="Solid → call or request     Dashed ⇢ return, error or HTTP response" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=13;" vertex="1" parent="1"><mxGeometry x="36" y="1591" width="2020" height="20" as="geometry"/></mxCell>
@@ -73,7 +73,7 @@
         <mxCell id="line-ApiRoutes" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1045" y="176" width="2" height="1411" as="geometry"/></mxCell>
         <mxCell id="header-ApiResponse" value="&lt;b&gt;ApiResponse&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;HTTP response writer&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1240" y="119" width="216" height="52" as="geometry"/></mxCell>
         <mxCell id="line-ApiResponse" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1347" y="176" width="2" height="1411" as="geometry"/></mxCell>
-        <mxCell id="header-StoryboardService" value="&lt;b&gt;StoryboardService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Project rules and saves&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1542" y="119" width="216" height="52" as="geometry"/></mxCell>
+        <mxCell id="header-StoryboardService" value="&lt;b&gt;StoryboardService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Project and scene rules&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1542" y="119" width="216" height="52" as="geometry"/></mxCell>
         <mxCell id="line-StoryboardService" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1649" y="176" width="2" height="1411" as="geometry"/></mxCell>
         <mxCell id="header-StoryboardData" value="&lt;b&gt;StoryboardData&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;In-memory records&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1844" y="119" width="216" height="52" as="geometry"/></mxCell>
         <mxCell id="line-StoryboardData" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1951" y="176" width="2" height="1411" as="geometry"/></mxCell>
@@ -127,7 +127,7 @@
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="eyebrow" value="FRAMEBYFRAME API  /  BE-04" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#526781;fontSize=14;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="36" y="16" width="400" height="22" as="geometry"/></mxCell>
+        <mxCell id="eyebrow" value="FRAMEBYFRAME API  /  BE-05" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#526781;fontSize=14;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="36" y="16" width="400" height="22" as="geometry"/></mxCell>
         <mxCell id="title" value="3. Create and update" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#14263B;fontSize=29;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="36" y="41" width="1718" height="35" as="geometry"/></mxCell>
         <mxCell id="subtitle" value="See which class parses the request and when it sends the response" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=17;" vertex="1" parent="1"><mxGeometry x="36" y="79" width="1718" height="24" as="geometry"/></mxCell>
         <mxCell id="legend" value="Solid → call or request     Dashed ⇢ return, error or HTTP response" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=13;" vertex="1" parent="1"><mxGeometry x="36" y="1548" width="1718" height="20" as="geometry"/></mxCell>
@@ -143,7 +143,7 @@
         <mxCell id="line-JsonRequests" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1045" y="176" width="2" height="1368" as="geometry"/></mxCell>
         <mxCell id="header-ApiResponse" value="&lt;b&gt;ApiResponse&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;HTTP response writer&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1240" y="119" width="216" height="52" as="geometry"/></mxCell>
         <mxCell id="line-ApiResponse" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1347" y="176" width="2" height="1368" as="geometry"/></mxCell>
-        <mxCell id="header-StoryboardService" value="&lt;b&gt;StoryboardService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Project rules and saves&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1542" y="119" width="216" height="52" as="geometry"/></mxCell>
+        <mxCell id="header-StoryboardService" value="&lt;b&gt;StoryboardService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Project and scene rules&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1542" y="119" width="216" height="52" as="geometry"/></mxCell>
         <mxCell id="line-StoryboardService" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1649" y="176" width="2" height="1368" as="geometry"/></mxCell>
         <mxCell id="arrow-1" edge="1" parent="1" source="line-Client" target="line-ApiHandler" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.04459064;entryY=0.04459064;"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
         <mxCell id="label-1" value="POST /api/projects or PUT&lt;br&gt;/api/projects/P1 with JSON" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="155" y="194" width="272" height="36" as="geometry"/></mxCell>
@@ -192,7 +192,7 @@
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="eyebrow" value="FRAMEBYFRAME API  /  BE-04" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#526781;fontSize=14;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="36" y="16" width="400" height="22" as="geometry"/></mxCell>
+        <mxCell id="eyebrow" value="FRAMEBYFRAME API  /  BE-05" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#526781;fontSize=14;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="36" y="16" width="400" height="22" as="geometry"/></mxCell>
         <mxCell id="title" value="4. Delete and save" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#14263B;fontSize=29;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="36" y="41" width="2322" height="35" as="geometry"/></mxCell>
         <mxCell id="subtitle" value="See what mutate does and how FileStore commits each write" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=17;" vertex="1" parent="1"><mxGeometry x="36" y="79" width="2322" height="24" as="geometry"/></mxCell>
         <mxCell id="legend" value="Solid → call or request     Dashed ⇢ return, error or HTTP response" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=13;" vertex="1" parent="1"><mxGeometry x="36" y="1995" width="2322" height="20" as="geometry"/></mxCell>
@@ -209,7 +209,7 @@
         <mxCell id="line-ApiRoutes" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="743" y="176" width="2" height="1815" as="geometry"/></mxCell>
         <mxCell id="header-ApiResponse" value="&lt;b&gt;ApiResponse&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;HTTP response writer&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="938" y="119" width="216" height="52" as="geometry"/></mxCell>
         <mxCell id="line-ApiResponse" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1045" y="176" width="2" height="1815" as="geometry"/></mxCell>
-        <mxCell id="header-StoryboardService" value="&lt;b&gt;StoryboardService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Project rules and saves&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1240" y="119" width="216" height="52" as="geometry"/></mxCell>
+        <mxCell id="header-StoryboardService" value="&lt;b&gt;StoryboardService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Project and scene rules&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1240" y="119" width="216" height="52" as="geometry"/></mxCell>
         <mxCell id="line-StoryboardService" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1347" y="176" width="2" height="1815" as="geometry"/></mxCell>
         <mxCell id="header-StoryboardData" value="&lt;b&gt;StoryboardData&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;In-memory records&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1542" y="119" width="216" height="52" as="geometry"/></mxCell>
         <mxCell id="line-StoryboardData" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1649" y="176" width="2" height="1815" as="geometry"/></mxCell>
@@ -241,9 +241,9 @@
         <mxCell id="arrow-16" edge="1" parent="1" source="line-StoryboardService" target="line-StoryboardData" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.46997245;entryY=0.46997245;"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
         <mxCell id="label-16" value="replaceProject(project) with the&lt;br&gt;same ID" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="1363" y="986" width="272" height="36" as="geometry"/></mxCell>
         <mxCell id="arrow-18" edge="1" parent="1" source="line-StoryboardService" target="line-StoryboardData" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.53939394;entryY=0.53939394;"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-        <mxCell id="label-18" value="removeProject(id),&lt;br&gt;scenesForProject(id),&lt;br&gt;shotsForScene(sceneId)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="1363" y="1095" width="272" height="53" as="geometry"/></mxCell>
+        <mxCell id="label-18" value="removeProject(id), then&lt;br&gt;scenesForProject(id)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="1363" y="1095" width="272" height="53" as="geometry"/></mxCell>
         <mxCell id="arrow-19" edge="1" parent="1" source="line-StoryboardService" target="line-StoryboardData" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.57630854;entryY=0.57630854;"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-        <mxCell id="label-19" value="removeShot(shotId) and&lt;br&gt;removeScene(sceneId)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="1363" y="1179" width="272" height="36" as="geometry"/></mxCell>
+        <mxCell id="label-19" value="Remove each scene and&lt;br&gt;its shots via the shared helper" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="1363" y="1179" width="272" height="36" as="geometry"/></mxCell>
         <mxCell id="arrow-21" edge="1" parent="1" source="line-StoryboardService" target="line-StoryboardData" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.60385675;entryY=0.60385675;"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
         <mxCell id="label-21" value="candidate.copy()" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="1363" y="1246" width="272" height="19" as="geometry"/></mxCell>
         <mxCell id="arrow-22" edge="1" parent="1" source="line-StoryboardData" target="line-StoryboardService" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#435970;dashed=1;dashPattern=5 4;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.64077135;entryY=0.64077135;"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
@@ -276,12 +276,12 @@
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="eyebrow" value="FRAMEBYFRAME API  /  BE-04" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#526781;fontSize=14;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="36" y="16" width="400" height="22" as="geometry"/></mxCell>
+        <mxCell id="eyebrow" value="FRAMEBYFRAME API  /  BE-05" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#526781;fontSize=14;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="36" y="16" width="400" height="22" as="geometry"/></mxCell>
         <mxCell id="title" value="5. Error responses" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#14263B;fontSize=29;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="36" y="41" width="2020" height="35" as="geometry"/></mxCell>
         <mxCell id="subtitle" value="See where failures originate and how they become HTTP responses" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=17;" vertex="1" parent="1"><mxGeometry x="36" y="79" width="2020" height="24" as="geometry"/></mxCell>
         <mxCell id="legend" value="Solid → call or request     Dashed ⇢ return, error or HTTP response" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=13;" vertex="1" parent="1"><mxGeometry x="36" y="1239" width="2020" height="20" as="geometry"/></mxCell>
-        <mxCell id="branch-2" value="Request or project fields are invalid" style="rounded=1;arcSize=15;html=1;align=left;spacingLeft=12;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=15;fontStyle=1;strokeColor=#C6D5E5;fillColor=#E9F0F8;" vertex="1" parent="1"><mxGeometry x="36" y="250" width="2020" height="30" as="geometry"/></mxCell>
-        <mxCell id="branch-7" value="Route or project ID is unknown" style="rounded=1;arcSize=15;html=1;align=left;spacingLeft=12;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=15;fontStyle=1;strokeColor=#C6D5E5;fillColor=#E9F0F8;" vertex="1" parent="1"><mxGeometry x="36" y="515" width="2020" height="30" as="geometry"/></mxCell>
+        <mxCell id="branch-2" value="Request, project fields or scene fields are invalid" style="rounded=1;arcSize=15;html=1;align=left;spacingLeft=12;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=15;fontStyle=1;strokeColor=#C6D5E5;fillColor=#E9F0F8;" vertex="1" parent="1"><mxGeometry x="36" y="250" width="2020" height="30" as="geometry"/></mxCell>
+        <mxCell id="branch-7" value="Route, project ID or scene ID is unknown" style="rounded=1;arcSize=15;html=1;align=left;spacingLeft=12;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=15;fontStyle=1;strokeColor=#C6D5E5;fillColor=#E9F0F8;" vertex="1" parent="1"><mxGeometry x="36" y="515" width="2020" height="30" as="geometry"/></mxCell>
         <mxCell id="branch-10" value="Startup data is unavailable" style="rounded=1;arcSize=15;html=1;align=left;spacingLeft=12;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=15;fontStyle=1;strokeColor=#C6D5E5;fillColor=#E9F0F8;" vertex="1" parent="1"><mxGeometry x="36" y="674" width="2020" height="30" as="geometry"/></mxCell>
         <mxCell id="branch-14" value="Saving an edit fails" style="rounded=1;arcSize=15;html=1;align=left;spacingLeft=12;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=15;fontStyle=1;strokeColor=#C6D5E5;fillColor=#E9F0F8;" vertex="1" parent="1"><mxGeometry x="36" y="866" width="2020" height="30" as="geometry"/></mxCell>
         <mxCell id="header-Client" value="&lt;b&gt;Client&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Frontend or HTTP client&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="32" y="119" width="216" height="52" as="geometry"/></mxCell>
@@ -294,20 +294,20 @@
         <mxCell id="line-JsonRequests" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1045" y="176" width="2" height="1059" as="geometry"/></mxCell>
         <mxCell id="header-ApiResponse" value="&lt;b&gt;ApiResponse&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;HTTP response writer&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1240" y="119" width="216" height="52" as="geometry"/></mxCell>
         <mxCell id="line-ApiResponse" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1347" y="176" width="2" height="1059" as="geometry"/></mxCell>
-        <mxCell id="header-StoryboardService" value="&lt;b&gt;StoryboardService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Project rules and saves&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1542" y="119" width="216" height="52" as="geometry"/></mxCell>
+        <mxCell id="header-StoryboardService" value="&lt;b&gt;StoryboardService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Project and scene rules&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1542" y="119" width="216" height="52" as="geometry"/></mxCell>
         <mxCell id="line-StoryboardService" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1649" y="176" width="2" height="1059" as="geometry"/></mxCell>
         <mxCell id="header-FileStore" value="&lt;b&gt;FileStore&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Snapshot persistence&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1"><mxGeometry x="1844" y="119" width="216" height="52" as="geometry"/></mxCell>
         <mxCell id="line-FileStore" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1"><mxGeometry x="1951" y="176" width="2" height="1059" as="geometry"/></mxCell>
         <mxCell id="note-1" value="Each branch is a separate request outcome" style="rounded=1;arcSize=12;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#234B55;fontSize=15;fillColor=#EDF7F5;strokeColor=#A9CDC6;" vertex="1" parent="1"><mxGeometry x="342" y="194" width="1710" height="42" as="geometry"/></mxCell>
         <mxCell id="arrow-3" edge="1" parent="1" source="line-JsonRequests" target="line-ApiRoutes" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#435970;dashed=1;dashPattern=5 4;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.15014164;entryY=0.15014164;"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-        <mxCell id="label-3" value="InvalidInputException from JSON or&lt;br&gt;readProjectFields()" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="759" y="292" width="272" height="36" as="geometry"/></mxCell>
+        <mxCell id="label-3" value="InvalidInputException from JSON or&lt;br&gt;the field reader" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="759" y="292" width="272" height="36" as="geometry"/></mxCell>
         <mxCell id="note-4" value="Service field validation can also throw InvalidInputException" style="rounded=1;arcSize=12;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#234B55;fontSize=15;fillColor=#EDF7F5;strokeColor=#A9CDC6;" vertex="1" parent="1"><mxGeometry x="644" y="359" width="1106" height="42" as="geometry"/></mxCell>
         <mxCell id="arrow-5" edge="1" parent="1" source="line-ApiRoutes" target="line-ApiHandler" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#435970;dashed=1;dashPattern=5 4;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.25023607;entryY=0.25023607;"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
         <mxCell id="label-5" value="Propagate InvalidInputException" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="457" y="415" width="272" height="19" as="geometry"/></mxCell>
         <mxCell id="arrow-6" edge="1" parent="1" source="line-ApiHandler" target="line-ApiResponse" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.29745042;entryY=0.29745042;"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
         <mxCell id="label-6" value="error(400, INVALID_INPUT, message)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="457" y="465" width="876" height="19" as="geometry"/></mxCell>
         <mxCell id="arrow-8" edge="1" parent="1" source="line-ApiRoutes" target="line-ApiHandler" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#435970;dashed=1;dashPattern=5 4;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.40037771;entryY=0.40037771;"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
-        <mxCell id="label-8" value="RecordNotFoundException from routing&lt;br&gt;or project lookup" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="457" y="557" width="272" height="36" as="geometry"/></mxCell>
+        <mxCell id="label-8" value="RecordNotFoundException from routing&lt;br&gt;or record lookup" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="457" y="557" width="272" height="36" as="geometry"/></mxCell>
         <mxCell id="arrow-9" edge="1" parent="1" source="line-ApiHandler" target="line-ApiResponse" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.44759207;entryY=0.44759207;"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
         <mxCell id="label-9" value="error(404, NOT_FOUND, message)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="457" y="624" width="876" height="19" as="geometry"/></mxCell>
         <mxCell id="arrow-11" edge="1" parent="1" source="line-StoryboardService" target="line-ApiRoutes" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#435970;dashed=1;dashPattern=5 4;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.53446648;entryY=0.53446648;"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
@@ -328,6 +328,215 @@
         <mxCell id="label-20" value="send(exchange)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="457" y="1125" width="876" height="19" as="geometry"/></mxCell>
         <mxCell id="arrow-21" edge="1" parent="1" source="line-ApiResponse" target="line-Client" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#435970;dashed=1;dashPattern=5 4;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.96789424;entryY=0.96789424;"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
         <mxCell id="label-21" value="HTTP error with JSON error and message fields" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="155" y="1175" width="1178" height="19" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="request-response-6" name="6. Scene management">
+    <mxGraphModel dx="2290" dy="1627" grid="0" page="1" pageScale="1" pageWidth="2290" pageHeight="1627" background="#FFFFFF">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="eyebrow" value="FRAMEBYFRAME API  /  BE-05" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#526781;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="36" y="16" width="400" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="title" value="6. Scene management" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#14263B;fontSize=29;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="36" y="41" width="2218" height="35" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="See how scene routes resolve ownership, preserve context and remove shots" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry x="36" y="79" width="2218" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Solid → call or request     Dashed ⇢ return, error or HTTP response" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontColor=#435970;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="36" y="1595" width="2218" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="header-Client" value="&lt;b&gt;Client&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Frontend or HTTP client&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1">
+          <mxGeometry x="37" y="119" width="216" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="line-Client" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="144" y="176" width="2" height="1423" as="geometry"/>
+        </mxCell>
+        <mxCell id="header-HttpServer" value="&lt;b&gt;HttpServer&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Java HTTP server&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1">
+          <mxGeometry x="287" y="119" width="216" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="line-HttpServer" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="394" y="176" width="2" height="1423" as="geometry"/>
+        </mxCell>
+        <mxCell id="header-ApiHandler" value="&lt;b&gt;ApiHandler&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;HTTP boundary&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1">
+          <mxGeometry x="537" y="119" width="216" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="line-ApiHandler" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="644" y="176" width="2" height="1423" as="geometry"/>
+        </mxCell>
+        <mxCell id="header-ApiRoutes" value="&lt;b&gt;ApiRoutes&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Route selection&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1">
+          <mxGeometry x="787" y="119" width="216" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="line-ApiRoutes" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="894" y="176" width="2" height="1423" as="geometry"/>
+        </mxCell>
+        <mxCell id="header-JsonRequests" value="&lt;b&gt;JsonRequests&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;JSON body reader&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1">
+          <mxGeometry x="1037" y="119" width="216" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="line-JsonRequests" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="1144" y="176" width="2" height="1423" as="geometry"/>
+        </mxCell>
+        <mxCell id="header-ApiResponse" value="&lt;b&gt;ApiResponse&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;HTTP response writer&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1">
+          <mxGeometry x="1287" y="119" width="216" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="line-ApiResponse" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="1394" y="176" width="2" height="1423" as="geometry"/>
+        </mxCell>
+        <mxCell id="header-StoryboardService" value="&lt;b&gt;StoryboardService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Project and scene rules&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1">
+          <mxGeometry x="1537" y="119" width="216" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="line-StoryboardService" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="1644" y="176" width="2" height="1423" as="geometry"/>
+        </mxCell>
+        <mxCell id="header-StoryboardData" value="&lt;b&gt;StoryboardData&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;In-memory records&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1">
+          <mxGeometry x="1787" y="119" width="216" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="line-StoryboardData" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="1894" y="176" width="2" height="1423" as="geometry"/>
+        </mxCell>
+        <mxCell id="header-FileStore" value="&lt;b&gt;FileStore&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Snapshot persistence&lt;/span&gt;" style="rounded=1;arcSize=14;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#162D47;fontSize=18;fillColor=#F5F8FC;strokeColor=#8EA8C5;" vertex="1" parent="1">
+          <mxGeometry x="2037" y="119" width="216" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="line-FileStore" value="" style="fillColor=#B4C3D4;strokeColor=none;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="2144" y="176" width="2" height="1423" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-1" edge="1" parent="1" source="line-Client" target="line-HttpServer" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.03443429;entryY=0.03443429;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-1" value="Send a scene request under /api" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="152" y="182" width="236" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-2" edge="1" parent="1" source="line-HttpServer" target="line-ApiHandler" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.07659874;entryY=0.07659874;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-2" value="handle(HttpExchange)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="402" y="242" width="236" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-3" edge="1" parent="1" source="line-ApiHandler" target="line-ApiRoutes" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.11876318;entryY=0.11876318;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-3" value="Dispatch method, path and body&lt;br&gt;after removing the /api prefix" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="652" y="302" width="236" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-4" edge="1" parent="1" source="line-ApiRoutes" target="line-StoryboardService" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.16092762;entryY=0.16092762;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-4" value="requireAvailable()" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="362" width="520" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="branch-5" value="GET /api/projects/P1/scenes or GET /api/scenes/S1" style="rounded=1;arcSize=15;html=1;align=left;spacingLeft=12;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=15;fontStyle=1;strokeColor=#C6D5E5;fillColor=#E9F0F8;" vertex="1" parent="1">
+          <mxGeometry x="36" y="431" width="2218" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-6" edge="1" parent="1" source="line-ApiRoutes" target="line-StoryboardService" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.23541813;entryY=0.23541813;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-6" value="listScenes(projectId) or getScene(sceneId)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="468" width="520" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-7" edge="1" parent="1" source="line-StoryboardService" target="line-StoryboardData" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.27758257;entryY=0.27758257;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-7" value="Check the parent and filter by&lt;br&gt;project, or find the scene by ID" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1652" y="528" width="236" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-8" edge="1" parent="1" source="line-StoryboardService" target="line-ApiRoutes" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#435970;dashed=1;dashPattern=5 4;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.31974701;entryY=0.31974701;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-8" value="Return committed scenes or the requested scene" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="588" width="520" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="branch-9" value="POST /api/projects/P1/scenes or PUT /api/scenes/S1" style="rounded=1;arcSize=15;html=1;align=left;spacingLeft=12;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=15;fontStyle=1;strokeColor=#C6D5E5;fillColor=#E9F0F8;" vertex="1" parent="1">
+          <mxGeometry x="36" y="657" width="2218" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-10" edge="1" parent="1" source="line-ApiRoutes" target="line-JsonRequests" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.39423753;entryY=0.39423753;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-10" value="Parse editable fields with&lt;br&gt;readSceneFields" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="902" y="694" width="236" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-11" edge="1" parent="1" source="line-JsonRequests" target="line-ApiRoutes" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#435970;dashed=1;dashPattern=5 4;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.43640197;entryY=0.43640197;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-11" value="Return fields, including optional&lt;br&gt;dialogue" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="902" y="754" width="236" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-12" edge="1" parent="1" source="line-ApiRoutes" target="line-StoryboardService" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.47856641;entryY=0.47856641;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-12" value="createScene(projectId, ...) or updateScene(sceneId, ...)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="814" width="520" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-13" edge="1" parent="1" source="line-StoryboardService" target="line-StoryboardData" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.52073085;entryY=0.52073085;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-13" value="On create, verify the parent and&lt;br&gt;append a scene with a UUID" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1652" y="874" width="236" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-14" edge="1" parent="1" source="line-StoryboardService" target="line-StoryboardData" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.56289529;entryY=0.56289529;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-14" value="On update, replace editable&lt;br&gt;values and retain ID, project ID&lt;br&gt;and visual context" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1652" y="934" width="236" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-15" edge="1" parent="1" source="line-StoryboardService" target="line-FileStore" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.60505973;entryY=0.60505973;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-15" value="Save the candidate snapshot before publishing it" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1652" y="994" width="486" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-16" edge="1" parent="1" source="line-StoryboardService" target="line-ApiRoutes" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#435970;dashed=1;dashPattern=5 4;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.64722417;entryY=0.64722417;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-16" value="Return the saved scene" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="1054" width="520" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="branch-17" value="DELETE /api/scenes/S1" style="rounded=1;arcSize=15;html=1;align=left;spacingLeft=12;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=15;fontStyle=1;strokeColor=#C6D5E5;fillColor=#E9F0F8;" vertex="1" parent="1">
+          <mxGeometry x="36" y="1123" width="2218" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-18" edge="1" parent="1" source="line-ApiRoutes" target="line-StoryboardService" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.72171469;entryY=0.72171469;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-18" value="deleteScene(sceneId)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="1160" width="520" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-19" edge="1" parent="1" source="line-StoryboardService" target="line-StoryboardData" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.76387913;entryY=0.76387913;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-19" value="Remove the scene and its shots&lt;br&gt;from one candidate" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1652" y="1220" width="236" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-20" edge="1" parent="1" source="line-StoryboardService" target="line-FileStore" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.80604357;entryY=0.80604357;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-20" value="Save the candidate snapshot before publishing it" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1652" y="1280" width="486" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-21" edge="1" parent="1" source="line-StoryboardService" target="line-ApiRoutes" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#435970;dashed=1;dashPattern=5 4;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.84820801;entryY=0.84820801;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-21" value="Deletion complete" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="1340" width="520" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-22" edge="1" parent="1" source="line-ApiRoutes" target="line-ApiHandler" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#435970;dashed=1;dashPattern=5 4;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.89037245;entryY=0.89037245;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-22" value="Return 200 for GET or PUT, 201&lt;br&gt;for POST, or 204 for DELETE" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="652" y="1400" width="236" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-23" edge="1" parent="1" source="line-ApiHandler" target="line-ApiResponse" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#183B61;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.93253689;entryY=0.93253689;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-23" value="send(exchange)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="760" y="1460" width="520" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="arrow-24" edge="1" parent="1" source="line-ApiResponse" target="line-Client" value="" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;endSize=9;strokeWidth=2;strokeColor=#435970;dashed=1;dashPattern=5 4;exitX=0.5;entryX=0.5;exitPerimeter=0;entryPerimeter=0;exitY=0.97470134;entryY=0.97470134;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="label-24" value="Scene JSON on read and write, empty body on deletion" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#183B61;fontSize=14;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="510" y="1520" width="520" height="42" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
