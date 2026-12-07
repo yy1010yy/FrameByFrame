@@ -1,6 +1,6 @@
 # FrameByFrame | Technical Design
 
-**Phase 2 · Proposed design for review.** The repository currently contains product and workflow documentation. The Java classes, HTTP routes and file formats below are implementation proposals. See the [product requirements](PRD.md) for acceptance criteria and the [user flow](USER_FLOW.md) for the creator’s decisions at each stage.
+**Phase 2 · Proposed design for review.** BE-01 establishes the Java HTTP server and request handling. The [backend task list](BACKEND_TASKS.md) tracks implementation progress. See the [product requirements](PRD.md) for acceptance criteria and the [user flow](USER_FLOW.md) for the creator’s decisions at each stage.
 
 ## 1. Architecture
 
@@ -37,6 +37,54 @@ Use stable, Java-generated string IDs, for example UUIDs. A shot’s ID survives
 The proposed export covers the selected scene and includes its parent project. A scene can be reopened at any saved stage. Its records hold the information needed to resume, including a reviewed description whose image has yet to be generated.
 
 ## 3. Java classes and FOP design
+
+### Proposed backend package layout
+
+Keep one Maven module in `backend/`. At the BE-01 checkpoint, all nine Java files are directly in `com.framebyframe`. The tree shows their proposed destinations and where to add later classes. Each folder below the base package adds its name to the Java package declaration. For example, `ApiHandler.java` belongs to `com.framebyframe.api`.
+
+```text
+backend/
+├── pom.xml
+└── src/main/java/com/framebyframe/
+    ├── Main.java                     # Server startup and component wiring
+    ├── api/
+    │   ├── ApiHandler.java
+    │   ├── ApiResponse.java
+    │   ├── JsonRequests.java
+    │   └── ApiRoutes.java            # Proposed with the first project routes (BE-04)
+    ├── storyboard/
+    │   ├── ReportEntry.java
+    │   ├── FilmProject.java
+    │   ├── Scene.java
+    │   ├── Shot.java
+    │   ├── StoryboardData.java       # Typed arrays, counts and lookups
+    │   └── StoryboardService.java    # Editing, generation and export operations
+    ├── persistence/
+    │   └── FileStore.java
+    ├── ai/
+    │   └── AiClient.java
+    └── exception/
+        ├── InvalidInputException.java
+        ├── RecordNotFoundException.java
+        ├── InvalidStoryboardException.java
+        ├── AIServiceException.java
+        └── DataPersistenceException.java
+```
+
+**First move.** Keep `Main` at the root, move the three existing HTTP helpers to `api`, and move the five existing exceptions to `exception`. Update package declarations and imports together, compile the backend, and check that `GET /api/health` returns 200 and an unknown API route returns 404. Add the other classes with the tasks that use them.
+
+| Backend task | Where the work belongs |
+|---|---|
+| BE-02 · Records | Implement the `ReportEntry` hierarchy and `StoryboardData` in `storyboard`. Store records in typed arrays with occupied-slot counters. |
+| BE-03 · Save and reload | Implement `persistence.FileStore` and wire startup loading in `Main`. The snapshot, PNGs and exports live in the configured application data directory described in §6. |
+| BE-04–06 · Project, scene and shot operations | Implement `ApiHandler.Dispatcher` in `api.ApiRoutes`. Move health dispatch there alongside the first project routes. Parse requests and construct responses in `api`. Put ownership checks, cascading deletes and save-before-publish decisions in `StoryboardService`. |
+| BE-07–10 · Generation | Put provider calls and provider response parsing in `AiClient`. Add each endpoint in `ApiRoutes`. Let `StoryboardService` check saved prerequisites and commit results. For images, `FileStore` reads and writes PNGs and the API serves the bytes. |
+| BE-11 · Export | `StoryboardService.exportScene` selects and orders entries, the three `ReportEntry` subclasses format their sections, and `FileStore` writes the report. |
+| BE-12 · Integration | Exercise the public routes and restart behaviour. Record verified outcomes using the [report checkpoints](BACKEND_TASKS.md#report-checkpoints-for-the-four-person-team). |
+
+For example, a shot edit enters through `ApiRoutes` as `PATCH /api/shots/{id}`. The route reads the JSON fields and calls `StoryboardService`. The service finds the shot through `StoryboardData`, validates the edit, and asks `FileStore` to save the candidate state before publishing it. If the ID is missing, the lookup raises `RecordNotFoundException` and `ApiHandler` maps it to 404. Use this division of work when adding the next route.
+
+### Class relationships
 
 ```mermaid
 classDiagram

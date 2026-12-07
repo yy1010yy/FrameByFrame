@@ -1,6 +1,8 @@
 # FrameByFrame | Backend implementation tasks
 
-**Status: 0 of 12 tasks complete.** Each unchecked task is unstarted. Check it off once its acceptance criteria pass. Implement the Java classes against the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd). All routes below are relative to `/api`.
+**Status: 1 of 12 tasks complete.** Each unchecked task is unstarted. Check it off once its acceptance criteria pass. Implement the Java classes against the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd). All routes below are relative to `/api`.
+
+Use the [proposed backend package layout](TECHNICAL_DESIGN.md#proposed-backend-package-layout) to locate the classes for your task and see how a request passes between them.
 
 The first live integration milestone is a project created in React, saved by Java and reopened after a Java restart. This exercises HTTP, validation and file persistence before AI credentials are needed. The [frontend task list](FRONTEND_TASKS.md) identifies the screen that consumes each later operation.
 
@@ -23,9 +25,10 @@ Document the code and behaviour that exist at that checkpoint. Replace proposed 
 
 ## Phase 1 · Establish the server, records and storage
 
-- [ ] **BE-01 · Start the Java HTTP server and implement request handling.** Bind `com.sun.net.httpserver.HttpServer` to loopback. Register `ApiHandler`, implement `HttpHandler.handle(HttpExchange)`, and establish JSON parsing, typed responses, empty 204 responses and the exception-to-status mappings in the design.
+- [x] **BE-01 · Start the Java HTTP server and implement request handling.** Bind `com.sun.net.httpserver.HttpServer` to loopback. Register `ApiHandler`, implement `HttpHandler.handle(HttpExchange)`, and establish JSON parsing, typed responses, empty 204 responses and the exception-to-status mappings in the design.
   - **Depends on** the HTTP contract. FE-01 and FE-02 consume this boundary.
   - **Acceptance:** Java starts locally and dispatches a request under `/api`. An unknown route returns 404. As feature routes are registered, malformed JSON returns 400 with `error` and `message`, and a successful delete returns an empty 204. Covers NF-01 and NF-05.
+  - **Verified** through the running server and temporary HTTP routes. See [implementation summary §3.5](report/implementation-summary.md#35-frontend-and-connection-to-the-backend).
 
 - [ ] **BE-02 · Implement model classes, typed arrays and stable identities.** Define `FilmProject`, `Scene` and `Shot` as subclasses of abstract `ReportEntry`, each overriding `appendToReport(StringBuilder out)`. Give `StoryboardData` typed arrays with `projectCount`, `sceneCount` and `shotCount`. Implement append, growth, lookup by ID, replacement, removal and ordered child selection.
   - **Depends on** the record and class designs. Can start alongside BE-01.

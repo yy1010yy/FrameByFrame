@@ -1,14 +1,32 @@
 ---
-title: FrameByFrame Java backend — proposed class design
+title: FrameByFrame Java backend — BE-01 and planned classes
 ---
 classDiagram
     direction TB
 
+    class Main {
+        +main(String[] args) void
+        ~start(int port, ApiHandler handler) HttpServer
+    }
+    class HttpServer {
+        <<JDK class>>
+    }
     class ApiHandler {
         <<HTTP handler>>
-        -StoryboardService service
-        +ApiHandler(StoryboardService service)
+        -Dispatcher dispatcher
+        +ApiHandler(Dispatcher dispatcher)
         +handle(HttpExchange exchange) void
+    }
+    class Dispatcher["ApiHandler.Dispatcher"] {
+        <<interface>>
+        +dispatch(String method, String path, InputStream body) ApiResponse
+    }
+    class ApiResponse {
+        +json(int status, JsonBody body) ApiResponse
+        +noContent() ApiResponse
+    }
+    class JsonRequests {
+        +readObject(InputStream body, ObjectReader~T~ reader) T
     }
     class HttpHandler {
         <<JDK interface>>
@@ -92,8 +110,12 @@ classDiagram
         +appendToReport(StringBuilder out) void
     }
 
+    Main --> HttpServer : starts on loopback
+    Main --> ApiHandler : registers at /api
+    HttpServer --> HttpHandler : dispatches exchanges
     HttpHandler <|.. ApiHandler
-    ApiHandler --> StoryboardService
+    ApiHandler --> Dispatcher
+    Dispatcher ..> ApiResponse : returns
     StoryboardService --> StoryboardData
     StoryboardService --> AiClient
     StoryboardService --> FileStore
@@ -121,5 +143,6 @@ classDiagram
     StoryboardService ..> InvalidStoryboardException : throws
     AiClient ..> AIServiceException : throws
     FileStore ..> DataPersistenceException : throws
-    ApiHandler ..> InvalidInputException : rejects invalid input
+    ApiHandler ..> InvalidInputException : maps to 400
+    JsonRequests ..> InvalidInputException : throws
     StoryboardData ..> RecordNotFoundException : lookup fails

@@ -1,6 +1,6 @@
 # FrameByFrame | Implementation report draft
 
-**Evidence status:** The repository contains the project requirements, user flow and proposed class design. There is no application source or recorded run yet. The method descriptions and examples below explain the design. Sections 4 and 5 reserve space for observed results.
+**Evidence status:** The Java HTTP layer is implemented and its local HTTP checks are recorded in §3.5. The later workflow, images and persistence are planned. Sections 4 and 5 reserve space for integrated results.
 
 | Other report sections | Supporting document |
 |---|---|
@@ -12,7 +12,7 @@
 
 | Proposed method or operation | What it does and the rule it enforces |
 |---|---|
-| `ApiHandler.handle(exchange)` | Reads the HTTP method, route and input. Delegates to Java business logic and returns JSON or PNG bytes. The error response identifies the failed operation. |
+| `ApiHandler.handle(exchange)` | Dispatches the HTTP method, API-relative path and body stream. Sends a JSON response or an empty 204 and translates custom exceptions to HTTP errors. |
 | Project and scene edits and deletions in `StoryboardService` | Validate the record and its parent before applying edits. Removing a project removes its scenes and shots in the same save. Deleting a shot closes the numbering gap only in its scene. Concrete CRUD method names are pending implementation. |
 | `StoryboardData.findShot(id)` and `shotsForScene(sceneId)` | Find one shot by stable ID or return the requested scene’s shots in display order. The shot number can change while its ID and image association stay stable. |
 | `StoryboardService.generateBreakdown(sceneId)` | Requires saved scene text. Requests approximately 3–5 suggestions, validates the response, assigns IDs and shot numbers, then saves the set together for review. An existing shot plan prevents a repeated breakdown from overwriting edits. |
@@ -43,9 +43,19 @@ If saving the snapshot throws, control never reaches the assignment. The previou
 
 ## 3.5 Frontend and connection to the backend
 
+[`Main.start`](../../backend/src/main/java/com/framebyframe/Main.java) binds Java’s `HttpServer` to `127.0.0.1` and registers [`ApiHandler`](../../backend/src/main/java/com/framebyframe/ApiHandler.java) at `/api`. The default port is 8080. With JDK 25, import `backend/pom.xml` into IntelliJ and run `com.framebyframe.Main`. Open `http://127.0.0.1:8080/api/health` to check the connection.
+
+```java
+HttpServer server = HttpServer.create(new InetSocketAddress(loopback, port), 0);
+server.createContext("/api", handler);
+server.start();
+```
+
+The running entry point returned 200 with `{"status":"ok"}` for `GET /api/health` and a JSON 404 for `GET /api/unknown`. Temporary HTTP routes using the same handler verified a typed UTF-8 JSON round trip, 400 with `error` and `message` for malformed input, and a bodyless 204 for a successful delete. They also verified 409 for a storyboard conflict, 502 for a provider failure, 500 for a failed save and 503 for an unavailable store. These routes exercised the HTTP layer with fixture data. Project CRUD and the browser connection are later checkpoints.
+
 The planned GUI uses **React, TypeScript and Vite** with HTML and CSS. The creator starts in `ProjectsView`, opens or creates a film project, then selects or writes a scene in `SceneEditor`. In `StoryboardWorkspace`, the creator reviews the shot breakdown, generates shared context and frame descriptions, and edits the descriptions before requesting images. A `ShotCard` presents each frame’s camera choices, text, image and current operation status. From the storyboard, the creator can revise one frame, export the selected scene or return later.
 
-A single image request illustrates both HTTP connections:
+A planned image request illustrates both HTTP connections:
 
 1. React’s proposed `api.ts` sends `POST /api/shots/H1/image` to the Java backend. The shot ID is sufficient because Java already holds the saved description and context.
 2. Java’s `HttpServer` hands the request to `ApiHandler.handle(HttpExchange)`. The handler invokes the service. On the provider side, `AiClient` uses `HttpURLConnection` to send the HTTPS request and read the response. The provider key stays in Java.
