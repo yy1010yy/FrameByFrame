@@ -1,5 +1,5 @@
 ---
-title: FrameByFrame Java backend — BE-02 and planned classes
+title: FrameByFrame Java backend — BE-03 and planned classes
 ---
 classDiagram
     direction TB
@@ -34,10 +34,13 @@ classDiagram
     }
     class StoryboardService {
         <<application service>>
-        -StoryboardData data
-        -AiClient ai
+        -StoryboardData committed
+        -DataPersistenceException loadFailure
         -FileStore files
-        +StoryboardService(StoryboardData data, AiClient ai, FileStore files)
+        +StoryboardService(FileStore files)
+        +requireAvailable() void
+        +snapshot() StoryboardData
+        +mutate(Mutation~T~ mutation) T
         +generateBreakdown(String sceneId) Shot[]
         +generateContext(String sceneId) Scene
         +generateDescription(String shotId) Shot
@@ -127,6 +130,7 @@ classDiagram
 
     Main --> HttpServer : starts on loopback
     Main --> ApiHandler : registers at /api
+    Main --> StoryboardService : loads on startup
     HttpServer --> HttpHandler : dispatches exchanges
     HttpHandler <|.. ApiHandler
     ApiHandler --> Dispatcher

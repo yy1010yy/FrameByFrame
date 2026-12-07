@@ -2,6 +2,7 @@
 
 `StoryboardData` starts with three empty typed arrays. Each has capacity for four records and an independent count that marks its first unused slot.
 
+- `copy()` returns independent backing arrays and the same counters. It shares the immutable project, scene and shot objects between copies.
 - `projects()`, `scenes()` and `shots()` return copies of their occupied array ranges in storage order. The caller can change the returned array without changing storage.
 - `appendProject(project)`, `appendScene(scene)` and `appendShot(shot)` add the supplied record and increment the corresponding count. They double the backing capacity if the array is full. An ID already in the same array causes `IllegalArgumentException` before storage changes.
 - `findProject(id)`, `findScene(id)` and `findShot(id)` return the record with that ID. A missing ID throws `RecordNotFoundException`.
