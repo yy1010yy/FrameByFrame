@@ -1,5 +1,5 @@
 ---
-title: FrameByFrame Java backend — BE-01 and planned classes
+title: FrameByFrame Java backend — BE-02 and planned classes
 ---
 classDiagram
     direction TB
@@ -69,7 +69,22 @@ classDiagram
         -int sceneCount
         -Shot[] shots
         -int shotCount
+        +projects() FilmProject[]
+        +scenes() Scene[]
+        +shots() Shot[]
+        +appendProject(FilmProject project) void
+        +appendScene(Scene scene) void
+        +appendShot(Shot shot) void
+        +findProject(String id) FilmProject
+        +findScene(String id) Scene
         +findShot(String id) Shot
+        +replaceProject(FilmProject project) void
+        +replaceScene(Scene scene) void
+        +replaceShot(Shot shot) void
+        +removeProject(String id) void
+        +removeScene(String id) void
+        +removeShot(String id) void
+        +scenesForProject(String projectId) Scene[]
         +shotsForScene(String sceneId) Shot[]
     }
     class ReportEntry {

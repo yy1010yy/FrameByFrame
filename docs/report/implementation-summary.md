@@ -100,8 +100,8 @@ Shared context gives each request the same character and lighting cues. The crea
 |---|---|---|
 | Backend written in Java | No | §3.2 and §3.5. Cite the Java server entry point and handler, then show a successful request in Fig. 4.6. |
 | GUI frontend connected to the backend | No | §3.5, Figs. 4.1 and 4.6. Show the displayed result and matching Java response. |
-| Plain arrays with counters (no Collections for application records) | No | [§3.1](fop-requirements.md#31-use-of-arrays-and-counters). Cite the declarations, insertion/removal code and observed counter changes. |
-| Inheritance and polymorphism | No | [§2.3](fop-requirements.md#23-inheritance-and-polymorphism), Fig. 4.7. Cite the three overrides and a parent-reference call that produced those export sections. |
+| Plain arrays with counters (no Collections for application records) | Yes | [§3.1](fop-requirements.md#31-use-of-arrays-and-counters) records growth, deletion, stable ID lookup and the observed count changes for each record type. |
+| Inheritance and polymorphism | In-memory check passed | [§2.3](fop-requirements.md#23-inheritance-and-polymorphism) records the three overrides and the checked parent-reference call. BE-11 will provide the export operation and evidence for Fig. 4.7. |
 | Custom exceptions thrown and caught | No | [§3.3](fop-requirements.md#33-custom-exception-handling), Fig. 4.9a–e. Cite the actual throw/catch sites and resulting error for each case. |
 | Data saved to and reloaded from files | No | [§2.4 and §3.4](file-persistence.md), Figs. 4.7–4.8. Match a saved record and PNG to the restored storyboard after restarting Java. |
 | AI feature | No | §3.6, Figs. 4.3–4.6. Record an actual scene input, generated text, reviewed description and resulting illustration. |

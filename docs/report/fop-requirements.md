@@ -1,64 +1,81 @@
 # FrameByFrame | Fundamentals of Programming requirements
 
-**Report sections 2.3, 3.1 and 3.3.** The repository currently contains design documents. The Java fragments below illustrate the proposed behaviour. Replace them with excerpts from the implemented classes and cite their source locations when available. The eight-item [report checklist](implementation-summary.md#5-requirements-checklist) tracks implementation evidence.
+**Report sections 2.3, 3.1 and 3.3.** The inheritance and array examples are from the BE-02 implementation and verification. The eight-item [report checklist](implementation-summary.md#5-requirements-checklist) tracks implementation evidence.
 
 ## 2.3 Inheritance and polymorphism
 
-A scene export needs three kinds of content in a specific order. The proposed abstract superclass `ReportEntry` declares `public abstract void appendToReport(StringBuilder out)`. Each subclass overrides that method and appends its own section to the same report.
-
-| Subclass | Contribution of its override | Illustrative output |
-|---|---|---|
-| `FilmProject` | Writes the project heading, genre and synopsis once, at the start of the export. | `Project: The Letter` |
-| `Scene` | Introduces the selected scene, including its setting, time of day, action and any dialogue. | `Location: Study` |
-| `Shot` | Writes the shot number, action, camera choices, frame description and image reference. A shot awaiting illustration is marked pending. | `Shot 1: She unfolds the letter.` |
-
-In the proposed `StoryboardService.exportScene`, the creator’s project, selected scene and ordered shots occupy a single `ReportEntry[]`. At each iteration Java uses the actual object type to choose the override. The first two iterations write the headings. Subsequent iterations write one frame each.
+A scene export needs three kinds of content in a specific order. Each subclass implements the method declared in [`ReportEntry.java`](../../backend/src/main/java/com/framebyframe/storyboard/ReportEntry.java) and appends its section to the supplied builder.
 
 ```java
-// Excerpt from the proposed export loop. entryCount counts the occupied slots.
-for (int i = 0; i < entryCount; i++) {
-    ReportEntry entry = entries[i];
-    entry.appendToReport(report);
+public abstract class ReportEntry {
+    public abstract void appendToReport(StringBuilder out);
 }
 ```
 
-**Evidence to add:** the superclass declaration, the three override locations, the parent-reference call site and a text export containing all three section types. The [class diagram](class-diagram.mmd) records the proposed hierarchy.
+| Subclass | Contribution of its override | Verified output excerpt |
+|---|---|---|
+| [`FilmProject`](../../backend/src/main/java/com/framebyframe/storyboard/FilmProject.java) | Writes the project heading, genre and synopsis. | `Project: The Letter` |
+| [`Scene`](../../backend/src/main/java/com/framebyframe/storyboard/Scene.java) | Writes the selected scene's title, location, time of day, action and any dialogue. | `Location: Study` |
+| [`Shot`](../../backend/src/main/java/com/framebyframe/storyboard/Shot.java) | Writes the shot number, action, camera choices, any frame description and the image reference or pending marker. | `Shot 1: She unfolds the letter.` |
+
+`FilmProject` implements the method by appending its own fields to the builder.
+
+```java
+@Override
+public void appendToReport(StringBuilder out) {
+    out.append("Project: ").append(title).append('\n');
+    out.append("Genre: ").append(genre).append('\n');
+    out.append("Synopsis: ").append(synopsis).append("\n\n");
+}
+```
+
+A Java 25 verification run assembled a project, a scene and two shots in a `ReportEntry[]`. It checked the section order and content, including a pending illustration and a report-relative image path.
+
+```java
+for (ReportEntry entry : entries) {
+    entry.appendToReport(out);
+}
+```
+
+BE-11 will add the parent-reference call site in `StoryboardService.exportScene` and verify a text export written to disk.
 
 ## 3.1 Use of arrays and counters
 
-| Array in `StoryboardData` | Occupied-slot count | Lookup or ordering rule |
-|---|---|---|
-| `FilmProject[] projects` | `int projectCount` | Locate a project by stable ID. |
-| `Scene[] scenes` | `int sceneCount` | Find a scene by ID or select scenes with the requested `projectId`. |
-| `Shot[] shots` | `int shotCount` | Find a shot by ID. For a storyboard, filter by `sceneId` and present the result in `shotNumber` order. |
+[`StoryboardData.java`](../../backend/src/main/java/com/framebyframe/storyboard/StoryboardData.java) declares a separate typed array and count for each record type.
 
-The count marks the first unused slot. Searches stop at the count even when the array has spare capacity. An edit replaces the record at the index found by ID and leaves the count unchanged. A deletion shifts later records left and clears the former last slot. In the shot array, the service also closes the numbering gap within the affected scene. A surviving shot keeps its ID and image path even when its displayed number changes.
+```java
+private FilmProject[] projects = new FilmProject[INITIAL_CAPACITY];
+private int projectCount;
+private Scene[] scenes = new Scene[INITIAL_CAPACITY];
+private int sceneCount;
+private Shot[] shots = new Shot[INITIAL_CAPACITY];
+private int shotCount;
+```
 
-The two fragments illustrate separate operations on a candidate shot array. For the addition, `newShot` is a validated shot. For the removal, `index` is the position of a shot already found by ID.
+The count marks the first unused slot. Searches stop at the count even when the array has spare capacity. An edit replaces the record at the index found by ID and leaves the count unchanged. A deletion shifts later records left and clears the former last slot. BE-06 will close the gap in displayed shot numbers through the service. A replacement shot with a new number can keep its ID and image path.
+
+The excerpts from `appendShot` and `removeShot` show growth and compaction of the shot array.
 
 ```java
 if (shotCount == shots.length) {
-    Shot[] larger = new Shot[Math.max(1, shots.length * 2)];
-    System.arraycopy(shots, 0, larger, 0, shotCount);
-    shots = larger;
+    shots = Arrays.copyOf(shots, shots.length * 2);
 }
-shots[shotCount] = newShot;
+shots[shotCount] = shot;
 shotCount++;
 ```
 
 ```java
-for (int i = index; i < shotCount - 1; i++) {
-    shots[i] = shots[i + 1];
-}
+int index = requireIndex(shotIndex(id), "Shot", id);
+System.arraycopy(shots, index + 1, shots, index, shotCount - index - 1);
 shotCount--;
 shots[shotCount] = null;
 ```
 
-**Evidence to add:** the three array/count declarations and an add–remove example from the implementation. Record the count before and after removing a middle shot and show that the next shot remains searchable by its original ID.
+The Java 25 check appended five records of each type and observed each backing array grow from capacity 4 to 8. Removing a middle record in each array reduced its count from 5 to 4 and cleared its former last occupied slot. The next shot, `H1`, shifted from index 2 to index 1 and was still returned by `findShot("H1")`. The check also verified that scene and shot selection respected parent IDs and that selected shots came back in story order.
 
 ## 3.3 Custom exception handling
 
-These five exception classes are proposed in the design. Their actual throw and catch locations will be available after implementation.
+The exception classes and HTTP mappings are implemented. The table includes planned service and persistence cases. The BE-02 check verified `RecordNotFoundException` from in-memory record operations.
 
 | Exception | When it would be thrown | Where it would be caught | Expected handling |
 |---|---|---|---|
