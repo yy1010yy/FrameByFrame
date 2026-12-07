@@ -103,7 +103,7 @@ Shared context gives each request the same character and lighting cues. The crea
 | Plain arrays with counters (no Collections for application records) | Yes | [§3.1](fop-requirements.md#31-use-of-arrays-and-counters) records growth, deletion, stable ID lookup and the observed count changes for each record type. |
 | Inheritance and polymorphism | In-memory check passed | [§2.3](fop-requirements.md#23-inheritance-and-polymorphism) records the three overrides and the checked parent-reference call. BE-11 will provide the export operation and evidence for Fig. 4.7. |
 | Custom exceptions thrown and caught | No | [§3.3](fop-requirements.md#33-custom-exception-handling), Fig. 4.9a–e. Cite the actual throw/catch sites and resulting error for each case. |
-| Data saved to and reloaded from files | No | [§2.4 and §3.4](file-persistence.md), Figs. 4.7–4.8. Match a saved record and PNG to the restored storyboard after restarting Java. |
+| Data saved to and reloaded from files | Snapshot check passed | [§2.4 and §3.4](file-persistence.md) records the Java restart, error recovery and overlapping edit checks. The illustrated GUI walkthrough remains pending for Figs. 4.7–4.8. |
 | AI feature | No | §3.6, Figs. 4.3–4.6. Record an actual scene input, generated text, reviewed description and resulting illustration. |
 | All planned features working | No | [PRD acceptance criteria](../PRD.md), Figs. 4.1–4.9. Add pass/fail results for FR-01 through FR-09 and the checks for NF-01 through NF-07. |
 

@@ -217,6 +217,8 @@ Each review ends with an explicit creator action. Saving an edit leaves the curr
 
 Use one UTF-8 **record snapshot** so a project deletion or multi-shot breakdown can be committed in a single file replacement. The following paths are relative to the local application data directory.
 
+Java defaults the data directory to `.framebyframe` in the user's home directory. The second startup argument selects another directory. The first argument is the port, such as `8080`.
+
 | Path | Contents and lifetime |
 |---|---|
 | `storyboard.txt` | One JSON object per line. The `type` tag selects `project`, `scene` or `shot`. Persist the fields in section 2. JSON escaping preserves quotes and line breaks in dialogue and descriptions. |

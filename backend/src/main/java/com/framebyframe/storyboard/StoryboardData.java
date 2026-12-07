@@ -15,6 +15,17 @@ public final class StoryboardData {
     private Shot[] shots = new Shot[INITIAL_CAPACITY];
     private int shotCount;
 
+    StoryboardData copy() {
+        StoryboardData copy = new StoryboardData();
+        copy.projects = projects.clone();
+        copy.projectCount = projectCount;
+        copy.scenes = scenes.clone();
+        copy.sceneCount = sceneCount;
+        copy.shots = shots.clone();
+        copy.shotCount = shotCount;
+        return copy;
+    }
+
     public FilmProject[] projects() {
         return Arrays.copyOf(projects, projectCount);
     }
