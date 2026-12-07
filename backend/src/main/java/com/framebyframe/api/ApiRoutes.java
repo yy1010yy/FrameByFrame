@@ -9,17 +9,23 @@ import com.framebyframe.exception.InvalidStoryboardException;
 import com.framebyframe.exception.RecordNotFoundException;
 import com.framebyframe.storyboard.FilmProject;
 import com.framebyframe.storyboard.Scene;
+import com.framebyframe.storyboard.Shot;
 import com.framebyframe.storyboard.StoryboardService;
+import com.framebyframe.storyboard.StoryboardService.ShotChanges;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 public final class ApiRoutes implements ApiHandler.Dispatcher {
     private static final String PROJECTS_PATH = "/projects";
     private static final String PROJECT_PATH_PREFIX = PROJECTS_PATH + "/";
     private static final String SCENES_PATH = "/scenes";
     private static final String SCENE_PATH_PREFIX = SCENES_PATH + "/";
+    private static final String SHOTS_PATH = "/shots";
+    private static final String SHOT_PATH_PREFIX = SHOTS_PATH + "/";
 
     private final StoryboardService storyboard;
 
@@ -64,10 +70,23 @@ public final class ApiRoutes implements ApiHandler.Dispatcher {
                 return dispatchProject(method, id, body);
             }
         }
-        if (path.startsWith(SCENE_PATH_PREFIX) && path.length() > SCENE_PATH_PREFIX.length()
-                && path.indexOf('/', SCENE_PATH_PREFIX.length()) < 0) {
-            String id = URI.create(path).getPath().substring(SCENE_PATH_PREFIX.length());
-            return dispatchScene(method, id, body);
+        if (path.startsWith(SCENE_PATH_PREFIX) && path.length() > SCENE_PATH_PREFIX.length()) {
+            int childStart = path.indexOf('/', SCENE_PATH_PREFIX.length());
+            if ("GET".equals(method) && childStart > SCENE_PATH_PREFIX.length()
+                    && path.substring(childStart).equals(SHOTS_PATH)) {
+                String sceneId = URI.create(path.substring(0, childStart)).getPath()
+                        .substring(SCENE_PATH_PREFIX.length());
+                return listShots(sceneId);
+            }
+            if (childStart < 0) {
+                String id = URI.create(path).getPath().substring(SCENE_PATH_PREFIX.length());
+                return dispatchScene(method, id, body);
+            }
+        }
+        if (path.startsWith(SHOT_PATH_PREFIX) && path.length() > SHOT_PATH_PREFIX.length()
+                && path.indexOf('/', SHOT_PATH_PREFIX.length()) < 0) {
+            String id = URI.create(path).getPath().substring(SHOT_PATH_PREFIX.length());
+            return dispatchShot(method, id, body);
         }
         throw new RecordNotFoundException("API route not found.");
     }
@@ -222,8 +241,79 @@ public final class ApiRoutes implements ApiHandler.Dispatcher {
         json.writeEndObject();
     }
 
+    private ApiResponse listShots(String sceneId) throws DataPersistenceException, RecordNotFoundException {
+        Shot[] shots = storyboard.listShots(sceneId);
+        return ApiResponse.json(200, json -> {
+            json.writeStartArray();
+            for (Shot shot : shots) {
+                writeShot(json, shot);
+            }
+            json.writeEndArray();
+        });
+    }
+
+    private ApiResponse dispatchShot(String method, String id, InputStream body)
+            throws IOException, InvalidInputException, InvalidStoryboardException, RecordNotFoundException,
+            DataPersistenceException {
+        return switch (method) {
+            case "PATCH" -> {
+                ShotChanges changes = JsonRequests.readObject(body, ApiRoutes::readShotChanges);
+                Shot shot = storyboard.updateShot(id, changes);
+                yield ApiResponse.json(200, json -> writeShot(json, shot));
+            }
+            case "DELETE" -> {
+                storyboard.deleteShot(id);
+                yield ApiResponse.noContent();
+            }
+            default -> throw new RecordNotFoundException("API route not found.");
+        };
+    }
+
+    private static ShotChanges readShotChanges(JsonParser json) throws IOException, InvalidInputException {
+        String description = null;
+        String shotSize = null;
+        String cameraAngle = null;
+        String cameraMovement = null;
+        String frameDescription = null;
+        while (json.nextToken() == JsonToken.FIELD_NAME) {
+            String field = json.currentName();
+            if (json.nextToken() != JsonToken.VALUE_STRING) {
+                throw new InvalidInputException("Shot field " + field + " must be a string.");
+            }
+            String value = json.getText();
+            switch (field) {
+                case "description" -> description = value;
+                case "shotSize" -> shotSize = value;
+                case "cameraAngle" -> cameraAngle = value;
+                case "cameraMovement" -> cameraMovement = value;
+                case "frameDescription" -> frameDescription = value;
+                default -> throw new InvalidInputException("Unsupported shot field: " + field + ".");
+            }
+        }
+        return new ShotChanges(description, shotSize, cameraAngle, cameraMovement, frameDescription);
+    }
+
+    private static void writeShot(JsonGenerator json, Shot shot) throws IOException {
+        json.writeStartObject();
+        json.writeStringField("id", shot.id);
+        json.writeStringField("sceneId", shot.sceneId);
+        json.writeNumberField("shotNumber", shot.shotNumber);
+        json.writeStringField("description", shot.description);
+        json.writeStringField("shotSize", shot.shotSize);
+        json.writeStringField("cameraAngle", shot.cameraAngle);
+        json.writeStringField("cameraMovement", shot.cameraMovement);
+        json.writeStringField("frameDescription", shot.frameDescription);
+        String imageUrl = null;
+        if (shot.imagePath != null && !shot.imagePath.isEmpty()) {
+            String encodedId = URLEncoder.encode(shot.id, StandardCharsets.UTF_8).replace("+", "%20");
+            imageUrl = "/api" + SHOT_PATH_PREFIX + encodedId + "/image";
+        }
+        json.writeStringField("imageUrl", imageUrl);
+        json.writeEndObject();
+    }
+
     private static boolean isDataPath(String path) {
-        String[] roots = {PROJECTS_PATH, SCENES_PATH, "/shots"};
+        String[] roots = {PROJECTS_PATH, SCENES_PATH, SHOTS_PATH};
         for (String root : roots) {
             if (path.equals(root) || path.startsWith(root + "/")) {
                 return true;

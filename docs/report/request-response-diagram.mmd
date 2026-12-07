@@ -137,12 +137,12 @@ sequenceDiagram
     %% Page: 5. Error responses|See where failures originate and how they become HTTP responses
     rect rgb(240, 245, 251)
         Note over ApiHandler,FileStore: Each branch is a separate request outcome
-        alt Request, project fields or scene fields are invalid
+        alt Request or editable fields are invalid
             JsonRequests-->>ApiRoutes: InvalidInputException from JSON or the field reader
             Note over ApiRoutes,StoryboardService: Service field validation can also throw InvalidInputException
             ApiRoutes-->>ApiHandler: Propagate InvalidInputException
             ApiHandler->>ApiResponse: error(400, INVALID_INPUT, message)
-        else Route, project ID or scene ID is unknown
+        else Route or record ID is unknown
             ApiRoutes-->>ApiHandler: RecordNotFoundException from routing or record lookup
             ApiHandler->>ApiResponse: error(404, NOT_FOUND, message)
         else Startup data is unavailable
@@ -186,4 +186,33 @@ sequenceDiagram
         ApiRoutes-->>ApiHandler: Return 200 for GET or PUT, 201 for POST, or 204 for DELETE
         ApiHandler->>ApiResponse: send(exchange)
         ApiResponse-->>Client: Scene JSON on read and write, empty body on deletion
+    end
+
+    %% Page: 7. Shot review|Follow ordered reads, partial edits and deletion within a scene
+    rect rgb(240, 245, 251)
+        Client->>HttpServer: Send a shot review request under /api
+        HttpServer->>ApiHandler: handle(HttpExchange)
+        ApiHandler->>ApiRoutes: Dispatch method, path and body after removing the /api prefix
+        ApiRoutes->>StoryboardService: requireAvailable()
+        alt GET /api/scenes/S1/shots
+            ApiRoutes->>StoryboardService: listShots(sceneId)
+            StoryboardService->>StoryboardData: Check the scene and select its shots in number order
+            StoryboardService-->>ApiRoutes: Return committed shots
+        else PATCH /api/shots/H1
+            ApiRoutes->>JsonRequests: Parse editable strings with readShotChanges
+            JsonRequests-->>ApiRoutes: Return supplied fields
+            ApiRoutes->>StoryboardService: updateShot(shotId, changes)
+            StoryboardService->>StoryboardData: Find the current shot in the mutation candidate
+            StoryboardService->>StoryboardData: Replace supplied fields and keep identity and image association
+            StoryboardService->>FileStore: Save the candidate snapshot before publishing it
+            StoryboardService-->>ApiRoutes: Return the saved shot
+        else DELETE /api/shots/H1
+            ApiRoutes->>StoryboardService: deleteShot(shotId)
+            StoryboardService->>StoryboardData: Remove the shot and shift later numbers in its scene
+            StoryboardService->>FileStore: Save the candidate snapshot before publishing it
+            StoryboardService-->>ApiRoutes: Deletion complete
+        end
+        ApiRoutes-->>ApiHandler: Return 200 for GET or PATCH, or 204 for DELETE
+        ApiHandler->>ApiResponse: send(exchange)
+        ApiResponse-->>Client: Shot JSON with public image URLs or an empty delete response
     end

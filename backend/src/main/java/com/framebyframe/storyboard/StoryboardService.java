@@ -151,6 +151,63 @@ public final class StoryboardService {
         }
     }
 
+    public synchronized Shot[] listShots(String sceneId) throws DataPersistenceException, RecordNotFoundException {
+        requireAvailable();
+        committed.findScene(sceneId);
+        return committed.shotsForScene(sceneId);
+    }
+
+    public Shot updateShot(String id, ShotChanges changes) throws DataPersistenceException, InvalidInputException,
+            InvalidStoryboardException, RecordNotFoundException {
+        changes.validate();
+        return mutate(candidate -> {
+            Shot current = candidate.findShot(id);
+            Shot updated = new Shot(current.id, current.sceneId, current.shotNumber,
+                    suppliedOrCurrent(changes.description(), current.description),
+                    suppliedOrCurrent(changes.shotSize(), current.shotSize),
+                    suppliedOrCurrent(changes.cameraAngle(), current.cameraAngle),
+                    suppliedOrCurrent(changes.cameraMovement(), current.cameraMovement),
+                    suppliedOrCurrent(changes.frameDescription(), current.frameDescription), current.imagePath);
+            candidate.replaceShot(updated);
+            return updated;
+        });
+    }
+
+    public void deleteShot(String id) throws DataPersistenceException, InvalidInputException,
+            InvalidStoryboardException, RecordNotFoundException {
+        mutate(candidate -> {
+            Shot deleted = candidate.findShot(id);
+            candidate.removeShot(id);
+            for (Shot shot : candidate.shotsForScene(deleted.sceneId)) {
+                if (shot.shotNumber > deleted.shotNumber) {
+                    candidate.replaceShot(new Shot(shot.id, shot.sceneId, shot.shotNumber - 1, shot.description,
+                            shot.shotSize, shot.cameraAngle, shot.cameraMovement, shot.frameDescription, shot.imagePath));
+                }
+            }
+            return null;
+        });
+    }
+
+    private static String suppliedOrCurrent(String supplied, String current) {
+        return supplied == null ? current : supplied;
+    }
+
+    public record ShotChanges(String description, String shotSize, String cameraAngle, String cameraMovement,
+                              String frameDescription) {
+        private void validate() throws InvalidInputException {
+            if (description == null && shotSize == null && cameraAngle == null && cameraMovement == null
+                    && frameDescription == null) {
+                throw new InvalidInputException("Supply at least one editable shot field.");
+            }
+            String[] requiredText = {description, shotSize, cameraAngle, cameraMovement};
+            for (String value : requiredText) {
+                if (value != null && value.isBlank()) {
+                    throw new InvalidInputException("Shot description and camera choices must not be blank.");
+                }
+            }
+        }
+    }
+
     public synchronized <T> T mutate(Mutation<T> mutation) throws DataPersistenceException,
             RecordNotFoundException, InvalidInputException, InvalidStoryboardException {
         requireAvailable();

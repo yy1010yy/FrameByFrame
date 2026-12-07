@@ -1,6 +1,6 @@
 # FrameByFrame | Backend implementation tasks
 
-**Status: 5 of 12 tasks complete.** Each unchecked task is unstarted. Check it off once its acceptance criteria pass. Implement the Java classes against the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd). All routes below are relative to `/api`.
+**Status: 6 of 12 tasks complete.** Each unchecked task is unstarted. Check it off once its acceptance criteria pass. Implement the Java classes against the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd). All routes below are relative to `/api`.
 
 Use the [proposed backend package layout](TECHNICAL_DESIGN.md#proposed-backend-package-layout) to locate the classes for your task and see how a request passes between them.
 
@@ -56,9 +56,11 @@ Document the code and behaviour that exist at that checkpoint. Replace proposed 
   - **Verified** over HTTP across Java 25 restarts with scenes in two projects, a snapshot seeded with shots and visual context, and a forced save failure. [Scene CRUD methods and evidence](report/implementation-summary.md#32-key-methods-and-business-rules)
   - **Contribution record:** Codex implemented and verified the scene API and shared deletion logic, and updated the report and code notes.
 
-- [ ] **BE-06 · Implement ordered shot reads, edits and deletion.** Serve `GET /scenes/{id}/shots` and `PATCH` or `DELETE /shots/{id}`. Accept edits to action, camera choices and frame description. Keep IDs and image paths server-owned. Renumber surviving shots within the affected scene.
+- [x] **BE-06 · Implement ordered shot reads, edits and deletion.** Serve `GET /scenes/{id}/shots` and `PATCH` or `DELETE /shots/{id}`. Accept edits to action, camera choices and frame description. Keep IDs and image paths server-owned. Renumber surviving shots within the affected scene.
   - **Depends on** BE-05. Use a sample snapshot with shots until breakdown is available. Handoff to FE-05 and FE-06.
   - **Acceptance:** Edit one shot and delete a middle shot. The next read returns the correct sequence, with each survivor’s description and image reference attached to its original ID. An unsupported field is rejected and another scene retains its numbering. Covers FR-07.
+  - **Verified** over HTTP with a seeded snapshot and a Java 25 restart. A middle deletion closed the numbering gap and preserved the surviving shot’s image association and edit. Rejected patches and a forced save failure preserved the committed snapshot. [Shot methods and evidence](report/implementation-summary.md#32-key-methods-and-business-rules)
+  - **Contribution record:** Codex implemented and verified the shot routes and service operations and updated the report and code notes.
 
 ## Phase 3 · Implement AI generation and the review boundaries
 
