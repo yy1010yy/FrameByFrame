@@ -1,6 +1,6 @@
 # FrameByFrame | Implementation report draft
 
-**Evidence status:** BE-04 verifies project management through the Java API. The snapshot and restart evidence is in the [file persistence report](file-persistence.md). Sections 4 and 5 reserve space for the integrated frontend, AI and image workflow.
+**Evidence status:** BE-04 and BE-05 verify project and scene management through the Java API. The snapshot and restart evidence is in the [file persistence report](file-persistence.md). Sections 4 and 5 reserve space for the integrated frontend, AI and image workflow.
 
 | Other report sections | Supporting document |
 |---|---|
@@ -13,11 +13,14 @@
 | Method or operation | What it does and the rule it enforces |
 |---|---|
 | `ApiHandler.handle(exchange)` | Dispatches the HTTP method, API-relative path and body stream. Sends a JSON response or an empty 204 and translates custom exceptions to HTTP errors. |
-| `ApiRoutes.dispatch(method, path, body)` | Dispatches health and the five project operations. The create and update routes read the three editable string fields, then call the service. |
+| `ApiRoutes.dispatch(method, path, body)` | Dispatches health, project and scene operations. Create and update routes read editable fields from JSON and take parent or record IDs from the path. |
 | `StoryboardService.listProjects()` and `getProject(id)` | Return committed projects in storage order or read one project by ID. A missing ID gives HTTP 404. |
 | `StoryboardService.createProject(title, genre, synopsis)` and `updateProject(id, title, genre, synopsis)` | Require a nonblank title and supplied genre and synopsis. Java generates a UUID on creation. Updates keep the existing ID. The methods return after the snapshot commit succeeds. |
 | `StoryboardService.deleteProject(id)` | Removes the project, its scenes and their shots from the candidate and commits them in one snapshot. The API returns an empty 204 after the save succeeds. |
-| Scene and shot edits and deletions, planned for BE-05 and BE-06 | Validate the record and its ownership before editing. Deleting a shot closes the numbering gap within its scene. |
+| `StoryboardService.listScenes(projectId)` and `getScene(id)` | Check that the requested project or scene exists. List only the committed scenes owned by the requested project, or read one scene by ID. |
+| `StoryboardService.createScene(...)` and `updateScene(...)` | Require a nonblank title and supplied description, location and time of day. Creation validates the parent and assigns a UUID. An update saves the editable values, including optional dialogue, and retains ownership and generated context. |
+| `StoryboardService.deleteScene(id)` | Removes the selected scene and its shot records using the same helper as project deletion. The candidate is saved once and the API returns an empty 204 after success. |
+| Shot edits and deletions, planned for BE-06 | Validate the record before editing. Deleting a shot closes the numbering gap within its scene. |
 | `StoryboardData.findShot(id)` and `shotsForScene(sceneId)` | Find one shot by stable ID or return the requested scene’s shots in display order. The shot number can change while its ID and image association stay stable. |
 | `StoryboardService.generateBreakdown(sceneId)`, planned for BE-08 | Requires saved scene text. Requests approximately 3–5 suggestions, validates the response, assigns IDs and shot numbers, then saves the set together for review. An existing shot plan prevents a repeated breakdown from overwriting edits. |
 | `generateContext(sceneId)` | Requires at least one shot. Saves one visual context on the scene for all its descriptions and illustrations. |
@@ -27,6 +30,8 @@
 | `FileStore.load()`, `save(candidate)`, `writeImage`, `readImage` and `writeReport` | Restore valid records, commit updates and resolve local files. The write order and failure behaviour are specified in [section 3.4](file-persistence.md#34-file-input-and-output). |
 
 **Project HTTP verification.** A Java 25 check created two projects, updated one, and reopened it after a process restart under the same ID. A seeded snapshot verified that deletion removed only the selected project's scenes and shots. A write failure forced with a Windows file lock returned 500 and preserved the previous data. The check also observed 201 on creation, 400 for invalid input, 404 for an unknown ID and a response body of zero bytes on 204.
+
+**Scene HTTP verification.** A Java 25 check created three scenes across two projects, including scenes with omitted, null and multiline dialogue. The API returned only each project's own scenes, rejected attempts to set IDs or generated context with 400, and returned 404 for unknown projects and scenes. With shots and generated context seeded in the snapshot, an edit retained the scene ID, owner and context across a restart. Scene and project deletion returned empty 204 responses and removed only the expected records from each saved snapshot. A Windows file lock forced a scene deletion to return 500 and preserved the last committed state.
 
 **Planned image generation guard.** The following fragment illustrates the prerequisite check for a scene and shot.
 
@@ -57,7 +62,7 @@ server.createContext("/api", handler);
 server.start();
 ```
 
-The running entry point returned 200 with `{"status":"ok"}` for `GET /api/health` and a JSON 404 for `GET /api/unknown`. The BE-01 fixture routes checked the error mappings. BE-04 uses [`ApiRoutes`](../../backend/src/main/java/com/framebyframe/api/ApiRoutes.java) to serve project CRUD on the regular Java entry point. The browser connection is the FE-03 handoff.
+The running entry point returned 200 with `{"status":"ok"}` for `GET /api/health` and a JSON 404 for `GET /api/unknown`. The BE-01 fixture routes checked the error mappings. BE-04 and BE-05 use [`ApiRoutes`](../../backend/src/main/java/com/framebyframe/api/ApiRoutes.java) to serve project and scene CRUD on the regular Java entry point. The browser workflows are the FE-03 and FE-04 handoffs.
 
 The planned GUI uses **React, TypeScript and Vite** with HTML and CSS. The creator starts in `ProjectsView`, opens or creates a film project, then selects or writes a scene in `SceneEditor`. In `StoryboardWorkspace`, the creator reviews the shot breakdown, generates shared context and frame descriptions, and edits the descriptions before requesting images. A `ShotCard` presents each frame’s camera choices, text, image and current operation status. From the storyboard, the creator can revise one frame, export the selected scene or return later.
 

@@ -71,10 +71,7 @@ public final class StoryboardService {
         mutate(candidate -> {
             candidate.removeProject(id);
             for (Scene scene : candidate.scenesForProject(id)) {
-                for (Shot shot : candidate.shotsForScene(scene.id)) {
-                    candidate.removeShot(shot.id);
-                }
-                candidate.removeScene(scene.id);
+                removeSceneWithShots(candidate, scene.id);
             }
             return null;
         });
@@ -87,6 +84,70 @@ public final class StoryboardService {
         }
         if (genre == null || synopsis == null) {
             throw new InvalidInputException("Project genre and synopsis are required.");
+        }
+    }
+
+    public synchronized Scene[] listScenes(String projectId)
+            throws DataPersistenceException, RecordNotFoundException {
+        requireAvailable();
+        committed.findProject(projectId);
+        return committed.scenesForProject(projectId);
+    }
+
+    public synchronized Scene getScene(String id) throws DataPersistenceException, RecordNotFoundException {
+        requireAvailable();
+        return committed.findScene(id);
+    }
+
+    public Scene createScene(String projectId, String title, String description, String location,
+                             String timeOfDay, String dialogue) throws DataPersistenceException,
+            InvalidInputException, InvalidStoryboardException, RecordNotFoundException {
+        validateSceneFields(title, description, location, timeOfDay);
+        return mutate(candidate -> {
+            FilmProject project = candidate.findProject(projectId);
+            Scene scene = new Scene(UUID.randomUUID().toString(), project.id, title, description, location,
+                    timeOfDay, dialogue, null);
+            candidate.appendScene(scene);
+            return scene;
+        });
+    }
+
+    public Scene updateScene(String id, String title, String description, String location, String timeOfDay,
+                             String dialogue) throws DataPersistenceException, InvalidInputException,
+            InvalidStoryboardException, RecordNotFoundException {
+        validateSceneFields(title, description, location, timeOfDay);
+        return mutate(candidate -> {
+            Scene current = candidate.findScene(id);
+            Scene scene = new Scene(current.id, current.projectId, title, description, location,
+                    timeOfDay, dialogue, current.visualContext);
+            candidate.replaceScene(scene);
+            return scene;
+        });
+    }
+
+    public void deleteScene(String id) throws DataPersistenceException, InvalidInputException,
+            InvalidStoryboardException, RecordNotFoundException {
+        mutate(candidate -> {
+            removeSceneWithShots(candidate, id);
+            return null;
+        });
+    }
+
+    private static void removeSceneWithShots(StoryboardData candidate, String sceneId)
+            throws RecordNotFoundException {
+        candidate.removeScene(sceneId);
+        for (Shot shot : candidate.shotsForScene(sceneId)) {
+            candidate.removeShot(shot.id);
+        }
+    }
+
+    private static void validateSceneFields(String title, String description, String location, String timeOfDay)
+            throws InvalidInputException {
+        if (title == null || title.isBlank()) {
+            throw new InvalidInputException("Scene title must not be blank.");
+        }
+        if (description == null || location == null || timeOfDay == null) {
+            throw new InvalidInputException("Scene description, location and time of day are required.");
         }
     }
 

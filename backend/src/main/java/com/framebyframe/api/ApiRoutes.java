@@ -8,6 +8,7 @@ import com.framebyframe.exception.InvalidInputException;
 import com.framebyframe.exception.InvalidStoryboardException;
 import com.framebyframe.exception.RecordNotFoundException;
 import com.framebyframe.storyboard.FilmProject;
+import com.framebyframe.storyboard.Scene;
 import com.framebyframe.storyboard.StoryboardService;
 
 import java.io.IOException;
@@ -17,6 +18,8 @@ import java.net.URI;
 public final class ApiRoutes implements ApiHandler.Dispatcher {
     private static final String PROJECTS_PATH = "/projects";
     private static final String PROJECT_PATH_PREFIX = PROJECTS_PATH + "/";
+    private static final String SCENES_PATH = "/scenes";
+    private static final String SCENE_PATH_PREFIX = SCENES_PATH + "/";
 
     private final StoryboardService storyboard;
 
@@ -49,27 +52,82 @@ public final class ApiRoutes implements ApiHandler.Dispatcher {
                 default -> throw new RecordNotFoundException("API route not found.");
             };
         }
-        if (path.startsWith(PROJECT_PATH_PREFIX) && path.length() > PROJECT_PATH_PREFIX.length()
-                && path.indexOf('/', PROJECT_PATH_PREFIX.length()) < 0) {
-            String id = URI.create(path).getPath().substring(PROJECT_PATH_PREFIX.length());
-            return switch (method) {
-                case "GET" -> {
-                    FilmProject project = storyboard.getProject(id);
-                    yield ApiResponse.json(200, json -> writeProject(json, project));
-                }
-                case "PUT" -> {
-                    ProjectFields fields = JsonRequests.readObject(body, ApiRoutes::readProjectFields);
-                    FilmProject project = storyboard.updateProject(id, fields.title(), fields.genre(), fields.synopsis());
-                    yield ApiResponse.json(200, json -> writeProject(json, project));
-                }
-                case "DELETE" -> {
-                    storyboard.deleteProject(id);
-                    yield ApiResponse.noContent();
-                }
-                default -> throw new RecordNotFoundException("API route not found.");
-            };
+        if (path.startsWith(PROJECT_PATH_PREFIX) && path.length() > PROJECT_PATH_PREFIX.length()) {
+            int childStart = path.indexOf('/', PROJECT_PATH_PREFIX.length());
+            if (childStart > PROJECT_PATH_PREFIX.length() && path.substring(childStart).equals(SCENES_PATH)) {
+                String projectId = URI.create(path.substring(0, childStart)).getPath()
+                        .substring(PROJECT_PATH_PREFIX.length());
+                return dispatchProjectScenes(method, projectId, body);
+            }
+            if (childStart < 0) {
+                String id = URI.create(path).getPath().substring(PROJECT_PATH_PREFIX.length());
+                return dispatchProject(method, id, body);
+            }
+        }
+        if (path.startsWith(SCENE_PATH_PREFIX) && path.length() > SCENE_PATH_PREFIX.length()
+                && path.indexOf('/', SCENE_PATH_PREFIX.length()) < 0) {
+            String id = URI.create(path).getPath().substring(SCENE_PATH_PREFIX.length());
+            return dispatchScene(method, id, body);
         }
         throw new RecordNotFoundException("API route not found.");
+    }
+
+    private ApiResponse dispatchProject(String method, String id, InputStream body)
+            throws IOException, InvalidInputException, InvalidStoryboardException, RecordNotFoundException,
+            DataPersistenceException {
+        return switch (method) {
+            case "GET" -> {
+                FilmProject project = storyboard.getProject(id);
+                yield ApiResponse.json(200, json -> writeProject(json, project));
+            }
+            case "PUT" -> {
+                ProjectFields fields = JsonRequests.readObject(body, ApiRoutes::readProjectFields);
+                FilmProject project = storyboard.updateProject(id, fields.title(), fields.genre(), fields.synopsis());
+                yield ApiResponse.json(200, json -> writeProject(json, project));
+            }
+            case "DELETE" -> {
+                storyboard.deleteProject(id);
+                yield ApiResponse.noContent();
+            }
+            default -> throw new RecordNotFoundException("API route not found.");
+        };
+    }
+
+    private ApiResponse dispatchProjectScenes(String method, String projectId, InputStream body)
+            throws IOException, InvalidInputException, InvalidStoryboardException, RecordNotFoundException,
+            DataPersistenceException {
+        return switch (method) {
+            case "GET" -> listScenes(projectId);
+            case "POST" -> {
+                SceneFields fields = JsonRequests.readObject(body, ApiRoutes::readSceneFields);
+                Scene scene = storyboard.createScene(projectId, fields.title(), fields.description(), fields.location(),
+                        fields.timeOfDay(), fields.dialogue());
+                yield ApiResponse.json(201, json -> writeScene(json, scene));
+            }
+            default -> throw new RecordNotFoundException("API route not found.");
+        };
+    }
+
+    private ApiResponse dispatchScene(String method, String id, InputStream body)
+            throws IOException, InvalidInputException, InvalidStoryboardException, RecordNotFoundException,
+            DataPersistenceException {
+        return switch (method) {
+            case "GET" -> {
+                Scene scene = storyboard.getScene(id);
+                yield ApiResponse.json(200, json -> writeScene(json, scene));
+            }
+            case "PUT" -> {
+                SceneFields fields = JsonRequests.readObject(body, ApiRoutes::readSceneFields);
+                Scene scene = storyboard.updateScene(id, fields.title(), fields.description(), fields.location(),
+                        fields.timeOfDay(), fields.dialogue());
+                yield ApiResponse.json(200, json -> writeScene(json, scene));
+            }
+            case "DELETE" -> {
+                storyboard.deleteScene(id);
+                yield ApiResponse.noContent();
+            }
+            default -> throw new RecordNotFoundException("API route not found.");
+        };
     }
 
     private ApiResponse listProjects() throws DataPersistenceException {
@@ -112,8 +170,60 @@ public final class ApiRoutes implements ApiHandler.Dispatcher {
         json.writeEndObject();
     }
 
+    private ApiResponse listScenes(String projectId) throws DataPersistenceException, RecordNotFoundException {
+        Scene[] scenes = storyboard.listScenes(projectId);
+        return ApiResponse.json(200, json -> {
+            json.writeStartArray();
+            for (Scene scene : scenes) {
+                writeScene(json, scene);
+            }
+            json.writeEndArray();
+        });
+    }
+
+    private static SceneFields readSceneFields(JsonParser json) throws IOException, InvalidInputException {
+        String title = null;
+        String description = null;
+        String location = null;
+        String timeOfDay = null;
+        String dialogue = null;
+        while (json.nextToken() == JsonToken.FIELD_NAME) {
+            String field = json.currentName();
+            JsonToken valueToken = json.nextToken();
+            if ("dialogue".equals(field) && valueToken == JsonToken.VALUE_NULL) {
+                continue;
+            }
+            if (valueToken != JsonToken.VALUE_STRING) {
+                throw new InvalidInputException("Scene field " + field + " must be a string.");
+            }
+            String value = json.getText();
+            switch (field) {
+                case "title" -> title = value;
+                case "description" -> description = value;
+                case "location" -> location = value;
+                case "timeOfDay" -> timeOfDay = value;
+                case "dialogue" -> dialogue = value;
+                default -> throw new InvalidInputException("Unsupported scene field: " + field + ".");
+            }
+        }
+        return new SceneFields(title, description, location, timeOfDay, dialogue);
+    }
+
+    private static void writeScene(JsonGenerator json, Scene scene) throws IOException {
+        json.writeStartObject();
+        json.writeStringField("id", scene.id);
+        json.writeStringField("projectId", scene.projectId);
+        json.writeStringField("title", scene.title);
+        json.writeStringField("description", scene.description);
+        json.writeStringField("location", scene.location);
+        json.writeStringField("timeOfDay", scene.timeOfDay);
+        json.writeStringField("dialogue", scene.dialogue);
+        json.writeStringField("visualContext", scene.visualContext);
+        json.writeEndObject();
+    }
+
     private static boolean isDataPath(String path) {
-        String[] roots = {PROJECTS_PATH, "/scenes", "/shots"};
+        String[] roots = {PROJECTS_PATH, SCENES_PATH, "/shots"};
         for (String root : roots) {
             if (path.equals(root) || path.startsWith(root + "/")) {
                 return true;
@@ -123,5 +233,8 @@ public final class ApiRoutes implements ApiHandler.Dispatcher {
     }
 
     private record ProjectFields(String title, String genre, String synopsis) {
+    }
+
+    private record SceneFields(String title, String description, String location, String timeOfDay, String dialogue) {
     }
 }

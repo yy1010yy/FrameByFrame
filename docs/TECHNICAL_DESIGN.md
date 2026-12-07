@@ -186,6 +186,8 @@ All routes below are relative to `/api`. JSON uses the field names in section 2.
 | GET | `/shots/{id}/image` | None | 200, `image/png`. 404 when the image is unavailable |
 | POST | `/scenes/{id}/export` | None | 201, JSON containing `reportPath` relative to the data directory |
 
+Scene writes require a nonblank `title` and string values for `description`, `location` and `timeOfDay`. `dialogue` accepts a string, JSON `null` or omission. On `PUT`, null or omitted dialogue clears the saved value. Java derives `projectId` from the create route, assigns the scene ID and carries forward the saved `visualContext` on updates. Scene responses include both IDs and all scene fields, with JSON `null` for unset dialogue or visual context. Listing scenes for an existing project with no scenes returns `[]`. An unknown project or scene returns 404.
+
 For example, the request body for `PATCH /api/shots/H1` can be `{"frameDescription":"Close-up of the letter. Her thumb covers the signature."}`. A successful response before image generation would be:
 
 ```json

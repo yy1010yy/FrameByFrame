@@ -1,6 +1,6 @@
 # FrameByFrame | Java class descriptions
 
-**BE-04 checkpoint.** The HTTP scaffold, models, in-memory storage, snapshot persistence and project management are implemented. Scene and shot routes, PNG storage, AI integration and report export are planned. The [class diagram](class-diagram.mmd) includes planned members, and the [technical design](../TECHNICAL_DESIGN.md) defines their contracts.
+**BE-05 checkpoint.** The HTTP scaffold, models, in-memory storage, snapshot persistence, project management and scene management are implemented. Shot routes, PNG storage, AI integration and report export are planned. The [class diagram](class-diagram.mmd) includes planned members, and the [technical design](../TECHNICAL_DESIGN.md) defines their contracts.
 
 | Class Name | Type | Purpose / Responsibility |
 |---|---|---|
@@ -11,10 +11,10 @@
 | `Main` | HTTP entry point | Creates the storyboard service with the configured snapshot directory, gives `ApiHandler` an `ApiRoutes` dispatcher, and registers the handler at `/api`. Java’s `HttpServer` listens at `127.0.0.1:8080` by default. |
 | `ApiHandler` | HTTP handler · implements `HttpHandler` | Gives the request method, API-relative path and body stream to its `Dispatcher`. It maps custom exceptions to JSON errors and sends the returned `ApiResponse`. |
 | `ApiHandler.Dispatcher` | Route interface | Accepts the method, path and body stream and returns a typed `ApiResponse`. Each route can read its own request fields and call the appropriate application operation. |
-| `ApiRoutes` | API dispatcher | Routes health and project operations, reads the editable project fields, calls the shared service and builds the response. |
+| `ApiRoutes` | API dispatcher | Routes health, project and scene operations. Reads editable fields from JSON, takes record IDs from the path, calls the shared service and builds the response. |
 | `ApiResponse` | HTTP response | Writes UTF-8 JSON through a Jackson generator or sends 204 with an empty body. Error responses contain `error` and `message`. |
 | `JsonRequests` | Request reader | Uses Jackson Core to read one JSON object into a route-defined type. It rejects malformed JSON, duplicate fields and trailing values. |
-| `StoryboardService` | Application service | Loads the snapshot once and retains any load error. Lists and reads committed projects, validates edits, assigns IDs for new projects and removes a deleted project's descendants. Its synchronized `mutate` method saves each change before publishing it. |
+| `StoryboardService` | Application service | Loads the snapshot once and retains any load error. Lists and reads committed projects and scenes, validates edits and assigns IDs on creation. It preserves a scene's owner and generated context during edits and removes descendant records on deletion. Its synchronized `mutate` method saves each change before publishing it. |
 | `StoryboardData` | In-memory record storage | Owns `FilmProject[] projects`, `Scene[] scenes` and `Shot[] shots`, each with its own integer count. Appends reject duplicate IDs within a record type and grow the relevant array when full. Lookup, replacement and removal locate records by stable ID. Removal compacts the array and clears its last occupied slot. `scenesForProject` keeps storage order, and `shotsForScene` sorts the selected shots by `shotNumber`. Array reads return copies. |
 | `AiClient` | AI integration | Uses `HttpURLConnection` for outbound HTTPS calls. `suggestShots` returns camera suggestions for the service to validate and number. `describeContext` establishes scene continuity. `describeFrame` and `illustrateFrame` combine that context with the selected shot. The latter supplies validated PNG bytes for local storage. |
 | `FileStore` | File persistence | Uses the configured data directory. `load` initialises an empty snapshot or rebuilds and validates the record arrays and counts. `save` validates the candidate and atomically replaces `storyboard.txt` after a complete write to a temporary sibling file. |
