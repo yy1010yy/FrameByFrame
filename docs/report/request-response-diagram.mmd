@@ -1,0 +1,41 @@
+---
+title: FrameByFrame API · Project request and response
+---
+sequenceDiagram
+    participant Client
+    participant ApiHandler
+    participant ApiRoutes
+    participant JsonRequests
+    participant StoryboardService
+    participant FileStore
+
+    alt Read a project
+        Client->>ApiHandler: GET /api/projects/P1
+        ApiHandler->>ApiRoutes: dispatch GET /projects/P1
+        ApiRoutes->>StoryboardService: requireAvailable()
+        StoryboardService-->>ApiRoutes: Store available
+        ApiRoutes->>StoryboardService: getProject("P1")
+        StoryboardService-->>ApiRoutes: FilmProject from committed StoryboardData
+        ApiRoutes-->>ApiHandler: ApiResponse with writeProject
+        ApiHandler-->>Client: 200 OK with project JSON
+    else Create a project
+        Client->>ApiHandler: POST /api/projects with project JSON
+        ApiHandler->>ApiRoutes: dispatch POST /projects with body stream
+        ApiRoutes->>StoryboardService: requireAvailable()
+        StoryboardService-->>ApiRoutes: Store available
+        ApiRoutes->>JsonRequests: readObject(body, readProjectFields)
+        JsonRequests-->>ApiRoutes: ProjectFields with title, genre and synopsis
+        ApiRoutes->>StoryboardService: createProject(title, genre, synopsis)
+        StoryboardService->>FileStore: save(candidate) after validation and ID assignment
+        alt Snapshot saved
+            FileStore-->>StoryboardService: storyboard.txt atomically replaced
+            StoryboardService-->>ApiRoutes: Publish saved state and return FilmProject
+            ApiRoutes-->>ApiHandler: ApiResponse with writeProject
+            ApiHandler-->>Client: 201 Created with project JSON
+        else Snapshot save fails
+            FileStore-->>StoryboardService: DataPersistenceException
+            StoryboardService-->>ApiRoutes: Propagate exception and retain committed state
+            ApiRoutes-->>ApiHandler: Propagate DataPersistenceException
+            ApiHandler-->>Client: 500 with PERSISTENCE_ERROR JSON
+        end
+    end

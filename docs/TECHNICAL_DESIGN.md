@@ -51,7 +51,7 @@ backend/
     │   ├── ApiHandler.java
     │   ├── ApiResponse.java
     │   ├── JsonRequests.java
-    │   └── ApiRoutes.java            # Proposed with the first project routes (BE-04)
+    │   └── ApiRoutes.java            # HTTP routing and project JSON
     ├── storyboard/
     │   ├── ReportEntry.java
     │   ├── FilmProject.java
