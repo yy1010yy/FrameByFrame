@@ -1,41 +1,159 @@
 ---
-title: FrameByFrame API · Project request and response
+title: FrameByFrame API · Request to response
+config:
+  sequence:
+    mirrorActors: false
+    wrap: true
 ---
 sequenceDiagram
+    participant Main
     participant Client
+    participant HttpServer
     participant ApiHandler
     participant ApiRoutes
     participant JsonRequests
+    participant ApiResponse
     participant StoryboardService
+    participant StoryboardData
     participant FileStore
+    participant SnapshotJson
 
-    alt Read a project
-        Client->>ApiHandler: GET /api/projects/P1
-        ApiHandler->>ApiRoutes: dispatch GET /projects/P1
-        ApiRoutes->>StoryboardService: requireAvailable()
-        StoryboardService-->>ApiRoutes: Store available
-        ApiRoutes->>StoryboardService: getProject("P1")
-        StoryboardService-->>ApiRoutes: FilmProject from committed StoryboardData
-        ApiRoutes-->>ApiHandler: ApiResponse with writeProject
-        ApiHandler-->>Client: 200 OK with project JSON
-    else Create a project
-        Client->>ApiHandler: POST /api/projects with project JSON
-        ApiHandler->>ApiRoutes: dispatch POST /projects with body stream
-        ApiRoutes->>StoryboardService: requireAvailable()
-        StoryboardService-->>ApiRoutes: Store available
-        ApiRoutes->>JsonRequests: readObject(body, readProjectFields)
-        JsonRequests-->>ApiRoutes: ProjectFields with title, genre and synopsis
-        ApiRoutes->>StoryboardService: createProject(title, genre, synopsis)
-        StoryboardService->>FileStore: save(candidate) after validation and ID assignment
-        alt Snapshot saved
-            FileStore-->>StoryboardService: storyboard.txt atomically replaced
-            StoryboardService-->>ApiRoutes: Publish saved state and return FilmProject
-            ApiRoutes-->>ApiHandler: ApiResponse with writeProject
-            ApiHandler-->>Client: 201 Created with project JSON
-        else Snapshot save fails
-            FileStore-->>StoryboardService: DataPersistenceException
-            StoryboardService-->>ApiRoutes: Propagate exception and retain committed state
-            ApiRoutes-->>ApiHandler: Propagate DataPersistenceException
-            ApiHandler-->>Client: 500 with PERSISTENCE_ERROR JSON
+    %% Page: 1. Start here|How Main connects the HTTP handler to the route implementation
+    rect rgb(240, 245, 251)
+        Note over Main,FileStore: Startup runs once for a Java server process
+        Main->>FileStore: new FileStore(dataDirectory)
+        Main->>StoryboardService: new StoryboardService(files)
+        StoryboardService->>FileStore: load()
+        opt Existing snapshot
+            FileStore->>SnapshotJson: readRecord(line, data) for each saved line
+            SnapshotJson-->>FileStore: Project, scene and shot records appended to data
         end
+        FileStore-->>StoryboardService: Return StoryboardData or throw DataPersistenceException
+        StoryboardService->>StoryboardService: Keep the loaded state or remember the startup error
+        Main->>ApiRoutes: new ApiRoutes(storyboard)
+        Main->>ApiHandler: new ApiHandler(routes)
+        ApiHandler->>ApiHandler: Store routes in the Dispatcher field
+        Main->>HttpServer: createContext("/api", handler), then start()
+        Note over ApiHandler,ApiRoutes: Dispatcher is the Java interface. ApiRoutes is the object Main passes in.
+    end
+
+    %% Page: 2. Health and reads|Follow GET requests from the browser to the committed data
+    rect rgb(240, 245, 251)
+        Client->>HttpServer: Send a GET request to one of the endpoints below
+        HttpServer->>ApiHandler: handle(HttpExchange)
+        ApiHandler->>ApiHandler: responseFor(exchange) checks and removes the /api prefix
+        ApiHandler->>ApiRoutes: dispatcher.dispatch(method, path, body)
+        alt GET /api/health
+            ApiRoutes-->>ApiHandler: ApiResponse.json(200, status = ok)
+        else GET /api/projects or GET /api/projects/P1
+            ApiRoutes->>StoryboardService: requireAvailable()
+            StoryboardService-->>ApiRoutes: Store available
+            alt GET /api/projects
+                ApiRoutes->>ApiRoutes: listProjects() prepares an array response
+                ApiRoutes->>StoryboardService: listProjects()
+                StoryboardService->>StoryboardData: committed.projects()
+                StoryboardData-->>StoryboardService: FilmProject array copied from occupied slots
+                StoryboardService-->>ApiRoutes: Return FilmProject array
+                ApiRoutes-->>ApiHandler: ApiResponse.json(200, writeProject for each item)
+            else GET /api/projects/P1
+                ApiRoutes->>ApiRoutes: Decode project ID P1 from the path
+                ApiRoutes->>StoryboardService: getProject("P1")
+                StoryboardService->>StoryboardData: committed.findProject("P1")
+                StoryboardData-->>StoryboardService: FilmProject with matching ID
+                StoryboardService-->>ApiRoutes: Return FilmProject
+                ApiRoutes-->>ApiHandler: ApiResponse.json(200, writeProject)
+            end
+        end
+        ApiHandler->>ApiResponse: send(exchange)
+        ApiResponse-->>Client: 200 with health JSON, a project array, or one project
+    end
+
+    %% Page: 3. Create and update|See which class parses the request and when it sends the response
+    rect rgb(240, 245, 251)
+        Client->>ApiHandler: POST /api/projects or PUT /api/projects/P1 with JSON
+        ApiHandler->>ApiRoutes: dispatcher.dispatch(method, path, body)
+        ApiRoutes->>StoryboardService: requireAvailable()
+        StoryboardService-->>ApiRoutes: Store available
+        ApiRoutes->>JsonRequests: readObject(body, ApiRoutes::readProjectFields)
+        JsonRequests->>JsonRequests: Open Jackson parser with duplicate-field detection
+        JsonRequests->>ApiRoutes: readProjectFields(parser) via the reader callback
+        ApiRoutes-->>JsonRequests: ProjectFields with title, genre and synopsis
+        JsonRequests-->>ApiRoutes: Return fields after checking the object and trailing content
+        alt POST /api/projects
+            ApiRoutes->>StoryboardService: createProject(title, genre, synopsis)
+        else PUT /api/projects/P1
+            ApiRoutes->>StoryboardService: updateProject("P1", title, genre, synopsis)
+        end
+        StoryboardService->>StoryboardService: validateProjectFields(), then mutate() to save
+        Note over ApiRoutes,StoryboardService: The shared save sequence is shown in section 4
+        StoryboardService-->>ApiRoutes: FilmProject after the save succeeds
+        ApiRoutes-->>ApiHandler: ApiResponse.json(201 for POST or 200 for PUT, writeProject)
+        ApiHandler->>ApiResponse: send(exchange)
+        ApiResponse->>ApiResponse: Create a Jackson JsonGenerator via JsonRequests.FACTORY
+        ApiResponse->>ApiRoutes: Run the body writer, which calls writeProject(json, project)
+        ApiRoutes-->>ApiResponse: Serialize id, title, genre and synopsis with Jackson
+        ApiResponse-->>Client: 201 Created or 200 OK with project JSON
+    end
+
+    %% Page: 4. Delete and save|See what mutate does and how FileStore commits each write
+    rect rgb(240, 245, 251)
+        opt DELETE entry point
+            Client->>ApiHandler: DELETE /api/projects/P1
+            ApiHandler->>ApiRoutes: dispatcher.dispatch("DELETE", "/projects/P1", body)
+            ApiRoutes->>StoryboardService: requireAvailable()
+            StoryboardService-->>ApiRoutes: Store available
+            ApiRoutes->>StoryboardService: deleteProject("P1")
+        end
+        Note over StoryboardService,FileStore: Shared save sequence for create, update and delete
+        StoryboardService->>StoryboardService: mutate() takes the lock and calls requireAvailable()
+        StoryboardService->>StoryboardData: committed.copy()
+        StoryboardData-->>StoryboardService: Candidate with separate arrays
+        StoryboardService->>StoryboardService: mutation.apply(candidate) runs the requested edit
+        alt Create
+            StoryboardService->>StoryboardData: appendProject(project with a service-generated UUID)
+        else Update
+            StoryboardService->>StoryboardData: replaceProject(project) with the same ID
+        else Delete
+            StoryboardService->>StoryboardData: removeProject(id), scenesForProject(id), shotsForScene(sceneId)
+            StoryboardService->>StoryboardData: removeShot(shotId) and removeScene(sceneId)
+        end
+        StoryboardService->>StoryboardData: candidate.copy()
+        StoryboardData-->>StoryboardService: Independent state to save and publish
+        StoryboardService->>FileStore: save(next) validates records and calls writeSnapshot(next)
+        FileStore->>SnapshotJson: writeRecords(output, next) into a temporary file
+        SnapshotJson-->>FileStore: UTF-8 JSON records written
+        FileStore->>FileStore: Atomically replace storyboard.txt
+        FileStore-->>StoryboardService: Save complete
+        StoryboardService->>StoryboardService: Set committed = next and release the lock on return
+        opt DELETE response
+            StoryboardService-->>ApiRoutes: deleteProject() completes
+            ApiRoutes-->>ApiHandler: ApiResponse.noContent()
+            ApiHandler->>ApiResponse: send(exchange)
+            ApiResponse-->>Client: 204 No Content, empty body
+        end
+    end
+
+    %% Page: 5. Error responses|See where failures originate and how they become HTTP responses
+    rect rgb(240, 245, 251)
+        Note over ApiHandler,FileStore: Each branch is a separate request outcome
+        alt Request or project fields are invalid
+            JsonRequests-->>ApiRoutes: InvalidInputException from JSON or readProjectFields()
+            Note over ApiRoutes,StoryboardService: Service field validation can also throw InvalidInputException
+            ApiRoutes-->>ApiHandler: Propagate InvalidInputException
+            ApiHandler->>ApiResponse: error(400, INVALID_INPUT, message)
+        else Route or project ID is unknown
+            ApiRoutes-->>ApiHandler: RecordNotFoundException from routing or project lookup
+            ApiHandler->>ApiResponse: error(404, NOT_FOUND, message)
+        else Startup data is unavailable
+            StoryboardService-->>ApiRoutes: requireAvailable() throws the retained load error
+            ApiRoutes-->>ApiHandler: Propagate DataPersistenceException
+            ApiHandler->>ApiResponse: error(503, DATA_UNAVAILABLE, message)
+        else Saving an edit fails
+            FileStore-->>StoryboardService: save(next) throws DataPersistenceException
+            StoryboardService-->>ApiRoutes: Propagate error and retain the committed state
+            ApiRoutes-->>ApiHandler: Propagate DataPersistenceException
+            ApiHandler->>ApiResponse: error(500, PERSISTENCE_ERROR, message)
+        end
+        ApiHandler->>ApiResponse: send(exchange)
+        ApiResponse-->>Client: HTTP error with JSON error and message fields
     end
