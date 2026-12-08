@@ -74,11 +74,10 @@ public final class ApiRoutes implements ApiHandler.Dispatcher {
         }
         if (path.startsWith(SCENE_PATH_PREFIX) && path.length() > SCENE_PATH_PREFIX.length()) {
             int childStart = path.indexOf('/', SCENE_PATH_PREFIX.length());
-            if ("GET".equals(method) && childStart > SCENE_PATH_PREFIX.length()
-                    && path.substring(childStart).equals(SHOTS_PATH)) {
+            if (childStart > SCENE_PATH_PREFIX.length()) {
                 String sceneId = URI.create(path.substring(0, childStart)).getPath()
                         .substring(SCENE_PATH_PREFIX.length());
-                return listShots(sceneId);
+                return dispatchSceneChild(method, path.substring(childStart), sceneId);
             }
             if (childStart < 0) {
                 String id = URI.create(path).getPath().substring(SCENE_PATH_PREFIX.length());
@@ -87,13 +86,41 @@ public final class ApiRoutes implements ApiHandler.Dispatcher {
         }
         if (path.startsWith(SHOT_PATH_PREFIX) && path.length() > SHOT_PATH_PREFIX.length()) {
             int childStart = path.indexOf('/', SHOT_PATH_PREFIX.length());
-            if (childStart > SHOT_PATH_PREFIX.length() && path.substring(childStart).equals(IMAGE_PATH)) {
+            if (childStart > SHOT_PATH_PREFIX.length()) {
                 String id = URI.create(path.substring(0, childStart)).getPath().substring(SHOT_PATH_PREFIX.length());
-                return dispatchShotImage(method, id);
+                String action = path.substring(childStart);
+                if (IMAGE_PATH.equals(action)) {
+                    return dispatchShotImage(method, id);
+                }
+                if ("POST".equals(method) && "/description".equals(action)) {
+                    Shot shot = storyboard.generateDescription(id);
+                    return ApiResponse.json(200, json -> writeShot(json, shot));
+                }
             }
             if (childStart < 0) {
                 String id = URI.create(path).getPath().substring(SHOT_PATH_PREFIX.length());
                 return dispatchShot(method, id, body);
+            }
+        }
+        throw new RecordNotFoundException("API route not found.");
+    }
+
+    private ApiResponse dispatchSceneChild(String method, String action, String sceneId) throws DataPersistenceException,
+            RecordNotFoundException, InvalidInputException, InvalidStoryboardException, AIServiceException {
+        if ("GET".equals(method) && SHOTS_PATH.equals(action)) {
+            Shot[] shots = storyboard.listShots(sceneId);
+            return ApiResponse.json(200, json -> writeShots(json, shots));
+        }
+        if ("POST".equals(method)) {
+            switch (action) {
+                case "/breakdown" -> {
+                    Shot[] shots = storyboard.generateBreakdown(sceneId);
+                    return ApiResponse.json(201, json -> writeShots(json, shots));
+                }
+                case "/context" -> {
+                    Scene scene = storyboard.generateContext(sceneId);
+                    return ApiResponse.json(200, json -> writeScene(json, scene));
+                }
             }
         }
         throw new RecordNotFoundException("API route not found.");
@@ -261,15 +288,12 @@ public final class ApiRoutes implements ApiHandler.Dispatcher {
         json.writeEndObject();
     }
 
-    private ApiResponse listShots(String sceneId) throws DataPersistenceException, RecordNotFoundException {
-        Shot[] shots = storyboard.listShots(sceneId);
-        return ApiResponse.json(200, json -> {
-            json.writeStartArray();
-            for (Shot shot : shots) {
-                writeShot(json, shot);
-            }
-            json.writeEndArray();
-        });
+    private static void writeShots(JsonGenerator json, Shot[] shots) throws IOException {
+        json.writeStartArray();
+        for (Shot shot : shots) {
+            writeShot(json, shot);
+        }
+        json.writeEndArray();
     }
 
     private ApiResponse dispatchShot(String method, String id, InputStream body)

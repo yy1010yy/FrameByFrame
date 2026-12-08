@@ -1,6 +1,6 @@
 # FrameByFrame | Backend implementation tasks
 
-**Status: 8 of 12 tasks implemented.** The image routes have been verified with saved storyboard fixtures. BE-08 and BE-09 are needed to produce those inputs from the app. All routes below are relative to `/api`. See the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd).
+**Status: 10 of 12 tasks implemented.** BE-08 through BE-10 pass the backend generation workflow. All routes below are relative to `/api`. See the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd).
 
 Use the [proposed backend package layout](TECHNICAL_DESIGN.md#proposed-backend-package-layout) to locate the classes for your task and see how a request passes between them.
 
@@ -71,11 +71,11 @@ Document the code and behaviour that exist at that checkpoint. Replace proposed 
   - [x] **Live text verification:** Sent a storyboard prompt through `AiClient.generateText` with `ILMU_API_KEY` and received generated text from ILMU.
   - [x] **Live image verification:** Called FLUX.1 Schnell through `AiClient.generateImage` with the Cloudflare account ID and token in the Java environment. Java decoded the response to a 1024 × 1024 PNG.
 
-- [ ] **BE-08 · Generate and commit a shot breakdown.** Implement `generateBreakdown(sceneId)` and `POST /scenes/{id}/breakdown`. Use the saved scene, request approximately 3–5 shots, validate each suggested action and camera field, then assign stable IDs and sequential numbers. Save the complete sequence together.
+- [x] **BE-08 · Generate and commit a shot breakdown.** `POST /scenes/{id}/breakdown` uses the saved scene, requests approximately 3–5 shots, validates each action and camera field, and assigns stable IDs and sequential numbers before saving the complete sequence.
   - **Depends on** BE-06 and BE-07. Handoff to FE-06.
   - **Acceptance:** A short scene yields reviewable ordered shots. An incomplete provider result leaves the scene without a partial sequence. A repeated breakdown on an existing plan returns 409 and preserves reviewed edits. Covers FR-03.
 
-- [ ] **BE-09 · Generate shared context and frame descriptions in separate requests.** Implement `POST /scenes/{id}/context` from the reviewed shots and `POST /shots/{id}/description` from that scene’s saved context and the selected shot’s current action and camera settings.
+- [x] **BE-09 · Generate shared context and frame descriptions in separate requests.** `POST /scenes/{id}/context` uses the reviewed shots. `POST /shots/{id}/description` uses the saved scene context and the selected shot’s current action and camera settings.
   - **Depends on** BE-08. Handoff to FE-07.
   - **Acceptance:** Generate context for a scene with two shots. Verify both description requests use the same character, environment and style cues and that a saved camera edit reaches the appropriate prompt. A missing prerequisite returns 409. A description failure preserves the context and the other shot’s reviewed text. Covers FR-04 and FR-05.
 

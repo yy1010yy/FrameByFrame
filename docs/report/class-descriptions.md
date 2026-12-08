@@ -1,6 +1,6 @@
 # FrameByFrame | Java class descriptions
 
-The HTTP scaffold, models, snapshot persistence, project management, scene management and shot review routes are implemented. The image routes can generate and serve PNGs for shots with saved visual context and frame descriptions. Shot breakdown, context and description generation, and report export are planned. The [class diagram](class-diagram.mmd) includes planned members, and the [technical design](../TECHNICAL_DESIGN.md) defines their contracts.
+The Java backend supports project and scene management, shot review, the four storyboard generation stages, and PNG retrieval. Report export is planned. The [class diagram](class-diagram.mmd) shows the class relationships, and the [technical design](../TECHNICAL_DESIGN.md) defines the API contracts.
 
 | Class Name | Type | Purpose / Responsibility |
 |---|---|---|
@@ -12,9 +12,10 @@ The HTTP scaffold, models, snapshot persistence, project management, scene manag
 | `ApiHandler` | HTTP handler · implements `HttpHandler` | Gives the request method, API-relative path and body stream to its `Dispatcher`. It maps custom exceptions to JSON errors and sends the returned `ApiResponse`. |
 | `ApiHandler.Dispatcher` | Route interface | Accepts the method, path and body stream and returns a typed `ApiResponse`. Each route can read its own request fields and call the appropriate application operation. |
 | `ApiRoutes` | API dispatcher | Routes health, project, scene and shot operations. Reads editable fields from JSON, takes record IDs from the path, calls the shared service and builds the response. |
-| `ApiResponse` | HTTP response | Writes UTF-8 JSON through a Jackson generator or sends 204 with an empty body. Error responses contain `error` and `message`. |
+| `ApiResponse` | HTTP response | Writes UTF-8 JSON, serves PNG bytes with caching disabled, or sends 204 with an empty body. Error responses contain `error` and `message`. |
 | `JsonRequests` | Request reader | Uses Jackson Core to read one JSON object into a route-defined type. It rejects malformed JSON, duplicate fields and trailing values. |
-| `StoryboardService` | Application service | Loads the snapshot once and retains any load error. Reads committed records and validates edits. Project and scene deletion remove descendant records. Shot deletion renumbers later shots in the same scene. Its synchronized `mutate` method saves each change before publishing it. |
+| `StoryboardService` | Application service | Loads the snapshot once and retains any load error. Reads committed records, validates edits, enforces generation prerequisites and saves generation results. Project and scene deletion remove descendant records, and shot deletion renumbers later shots. Its synchronized `mutate` method saves each change before publishing it. |
+| `StoryboardGeneration` | Prompt and result processing | Formats the scene and reviewed camera details for ILMU. Validates the complete shot-plan JSON into typed suggestions before the service assigns IDs or writes the snapshot. |
 | `StoryboardData` | In-memory record storage | Owns `FilmProject[] projects`, `Scene[] scenes` and `Shot[] shots`, each with its own integer count. Appends reject duplicate IDs within a record type and grow the relevant array when full. Lookup, replacement and removal locate records by stable ID. Removal compacts the array and clears its last occupied slot. `scenesForProject` keeps storage order, and `shotsForScene` sorts the selected shots by `shotNumber`. Array reads return copies. |
 | `AiClient` | AI integration | Uses `HttpURLConnection` and separate credentials from the Java environment. `generateText(prompt)` calls ILMU and returns final response text. `generateImage(prompt)` calls Cloudflare Workers AI's FLUX.1 Schnell, validates the Base64 image response and returns PNG bytes. |
 | `FileStore` | File persistence | Uses the configured data directory. `load` initialises an empty snapshot or rebuilds and validates the record arrays and counts. `save` validates the candidate and atomically replaces `storyboard.txt` after a complete write to a temporary sibling file. |
@@ -22,7 +23,7 @@ The HTTP scaffold, models, snapshot persistence, project management, scene manag
 | `InvalidInputException` | Custom exception | Signals malformed request data, a blank required field or an unsupported edit field. The handler detects malformed input itself or catches a validation failure from the service and returns HTTP 400. |
 | `RecordNotFoundException` | Custom exception | Signals that a requested project, scene or shot ID has no matching record. A lookup such as `findShot` raises it. `ApiHandler` catches it and returns HTTP 404. |
 | `InvalidStoryboardException` | Custom exception | Raised by `StoryboardService` when the requested action conflicts with the saved storyboard, such as requesting an illustration before saving a frame description. `ApiHandler` returns HTTP 409 with the missing prerequisite or conflict. |
-| `AIServiceException` | Custom exception | Raised by `AiClient` for a provider timeout, unsuccessful provider response or unusable generated content. `ApiHandler` returns HTTP 502. A failed generation leaves the saved shot and its description available for retry. |
+| `AIServiceException` | Custom exception | Raised by `AiClient` for provider or response failures and by `StoryboardGeneration` for an invalid shot plan. `ApiHandler` returns HTTP 502. Failed generation leaves saved work available for retry. |
 | `DataPersistenceException` | Custom exception | Raised by `FileStore` when the snapshot cannot be loaded or a file write fails. A startup load failure keeps data operations unavailable (HTTP 503). For a failed request-time write, `ApiHandler` returns HTTP 500 and the service retains the last committed state. |
 
 ## Reading the relationships

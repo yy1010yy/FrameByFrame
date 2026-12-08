@@ -188,7 +188,7 @@ All routes below are relative to `/api`. JSON uses the field names in section 2.
 
 Scene writes require a nonblank `title` and string values for `description`, `location` and `timeOfDay`. `dialogue` accepts a string, JSON `null` or omission. On `PUT`, null or omitted dialogue clears the saved value. Java derives `projectId` from the create route, assigns the scene ID and carries forward the saved `visualContext` on updates. Scene responses include both IDs and all scene fields, with JSON `null` for unset dialogue or visual context. Listing scenes for an existing project with no scenes returns `[]`. An unknown project or scene returns 404.
 
-Shot patches require one or more editable fields with string values. Omitted fields keep their saved values. The action and camera fields require nonblank text when supplied. An empty `frameDescription` clears the saved text. Shot lists return `[]` for an existing scene with no shots. An unknown scene or shot returns 404. Deletion removes the shot record and renumbers later shots in that scene in one save. BE-10 adds image file serving.
+Shot patches require one or more editable fields with string values. Omitted fields keep their saved values. The action and camera fields require nonblank text when supplied. An empty `frameDescription` clears the saved text. Shot lists return `[]` for an existing scene with no shots. An unknown scene or shot returns 404. Deletion removes the shot record and renumbers later shots in that scene in one save. Image GET returns the selected shot's saved PNG with `Cache-Control: no-store`.
 
 For example, the request body for `PATCH /api/shots/H1` can be `{"frameDescription":"Close-up of the letter. Her thumb covers the signature."}`. A successful response before image generation would be:
 
@@ -230,6 +230,8 @@ foreach ($line in (Get-Content -LiteralPath .env)) {
 | Storyboard images | Combine the saved shared context, camera choices and reviewed frame description in a single prompt. FLUX.1 Schnell accepts up to 2,048 characters. Java rejects a longer combined prompt with HTTP 400 and validates and converts the Base64 image response to PNG. | Store the local path on the selected shot and return its image URL. Regeneration uses the same operation. Shared context encourages continuity, but independently generated frames can still differ. |
 
 Each review ends with an explicit creator action. Saving an edit leaves the current illustration available until the creator requests a new one. The GUI can iterate over selected shots for descriptions or images, showing each result independently. Java requires saved scene text for a breakdown, at least one shot for context, saved context for a description, and both context and a nonblank frame description for an image. A failed shot can be retried without submitting the rest of the scene again.
+
+Resume with GET to load the saved scene and shots. An explicit context POST replaces only the scene context. An explicit description POST replaces only the selected shot's frame description. A breakdown POST returns 409 when shots already exist. Missing prerequisites also return 409, and unusable provider output returns 502.
 
 ## 6. Files, restart and export
 

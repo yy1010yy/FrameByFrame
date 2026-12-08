@@ -24,7 +24,7 @@
 | `StoryboardService.updateShot(id, changes)` | Applies the supplied action, camera choices or frame description. The saved owner, ID, shot number and image path carry forward to the replacement. The response exposes the public image URL for an associated image. |
 | `StoryboardService.deleteShot(id)` | Removes the selected shot and decrements later shot numbers in its scene. One snapshot commits the removal and numbering changes together. |
 | `StoryboardData.findShot(id)` and `shotsForScene(sceneId)` | Find one shot by stable ID or return the requested scene’s shots in display order. The shot number can change while its ID and image association stay stable. |
-| `StoryboardService.generateBreakdown(sceneId)`, planned for BE-08 | Requires saved scene text. Requests approximately 3–5 suggestions, validates the response, assigns IDs and shot numbers, then saves the set together for review. An existing shot plan prevents a repeated breakdown from overwriting edits. |
+| `StoryboardService.generateBreakdown(sceneId)` | Requires saved scene text. Requests approximately 3–5 suggestions, validates the response, assigns IDs and shot numbers, then saves the set together for review. An existing shot plan prevents a repeated breakdown from overwriting edits. |
 | `generateContext(sceneId)` | Requires at least one shot. Saves one visual context on the scene for all its descriptions and illustrations. |
 | `generateDescription(shotId)` | Requires scene context. Combines it with the selected shot’s saved action and camera choices. The resulting description is editable before illustration. |
 | `generateImage(shotId)` | Requires both scene context and a saved frame description. Stores a fresh PNG, commits its reference on the selected shot, then returns the result. Regeneration follows the same path. Other shots retain their illustrations. |
@@ -82,7 +82,11 @@ BE-07 implements [`AiClient`](../../backend/src/main/java/com/framebyframe/ai/Ai
 
 A live request through `AiClient.generateImage` converted the FLUX.1 Schnell response to a 1024 × 1024 PNG. A Java 25 loopback check with fixture provider responses verified the separate request formats and credentials, multipart ILMU text, image generation and regeneration, PNG retrieval after restart, missing-image handling and the prompt length limit. The check also verified that provider errors and snapshot-save errors preserved the previous image, and that a failed save removed the new uncommitted PNG.
 
-**Illustrative scene input:** “At dusk in the study, a student unfolds a letter under a desk lamp. Her thumb covers the signature.” The following outputs are examples written for the report. A real provider response and its rendered frame are pending.
+**Live backend check.** A synthetic study scene about a student unfolding a letter produced four saved ILMU shots, a shared visual context and a frame description. FLUX.1 Schnell generated an illustration. A new service instance loaded the saved shot and decoded its PNG at 1024 × 1024.
+
+**HTTP workflow check.** A local server with fixture responses verified that malformed breakdowns save no shots, repeating a successful breakdown preserves camera edits, both description requests use the same saved context, and a failed description preserves its neighbour. It also verified per-shot regeneration, previous-image retention after a provider error, restart persistence and HTTP 404 for a missing PNG.
+
+**Illustrative scene input.** “At dusk in the study, a student unfolds a letter under a desk lamp. Her thumb covers the signature.” The following examples illustrate how review carries from one stage to the next.
 
 | Stage | Input and illustrative output | Use in the application |
 |---|---|---|

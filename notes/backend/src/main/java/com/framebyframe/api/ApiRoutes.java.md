@@ -26,8 +26,8 @@ See the companion notes for [Main](../Main.java.md), [ApiHandler](ApiHandler.jav
 
 1. `GET /health` returns `200` with `{"status":"ok"}` before checking data availability.
 2. For a data path, the dispatcher calls `storyboard.requireAvailable()`. A retained startup load error propagates to the handler, which returns `503`.
-3. `PROJECTS_PATH` matches `/projects`. The project, scene and shot prefixes each take one nonempty raw ID segment. The exact `/scenes` suffix after a project ID matches the project's scene collection. The exact `/shots` suffix after a scene ID matches the scene's shot collection for `GET`. The dispatcher checks the path shape before decoding the ID with `URI.getPath()`.
-4. `dispatchProject(method, id, body)`, `dispatchProjectScenes(method, projectId, body)`, `dispatchScene(method, id, body)` and `dispatchShot(method, id, body)` handle the methods for the matched paths. The shot collection goes directly to `listShots(sceneId)`. An unmatched path or method throws `RecordNotFoundException`, which the handler maps to `404`.
+3. `PROJECTS_PATH` matches `/projects`. The project, scene and shot prefixes each take one nonempty raw ID segment. The dispatcher separates and decodes that ID with `URI.getPath()`. Child actions match their exact suffixes.
+4. The dispatcher delegates project and scene record routes, the project's scene collection, scene child routes, shot edits, and shot image routes to their helpers. The shot description POST returns the selected shot directly. An unmatched path or method throws `RecordNotFoundException`, which the handler maps to `404`.
 
 | Method and API-relative path | Service call and result |
 |---|---|
@@ -42,12 +42,17 @@ See the companion notes for [Main](../Main.java.md), [ApiHandler](ApiHandler.jav
 | `PUT /scenes/{id}` | Reads the scene fields and calls `storyboard.updateScene` with the scene ID from the path. Returns `200` with the saved scene. Omitted or null dialogue clears the dialogue. |
 | `DELETE /scenes/{id}` | Calls `storyboard.deleteScene(id)` and returns an empty `204` after the scene and its shot records are saved as deleted. |
 | `GET /scenes/{id}/shots` | Calls `listShots(sceneId)` and returns `200` with shots in story order. An existing scene with no shots returns `[]`. A missing scene gives `404`. |
+| `POST /scenes/{id}/breakdown` | Generates and saves a complete shot plan and returns `201` with the ordered shots. A repeated request for a scene with shots gives `409`. |
+| `POST /scenes/{id}/context` | Generates shared context using the scene's reviewed shots and returns `200` with the saved scene. |
 | `PATCH /shots/{id}` | Reads the supplied shot fields, calls `storyboard.updateShot`, and returns `200` with the saved shot. A missing shot gives `404`. |
 | `DELETE /shots/{id}` | Calls `storyboard.deleteShot` and returns an empty `204` after the removal and numbering changes are saved together. A missing shot gives `404`. |
+| `POST /shots/{id}/description` | Generates a description from the shot and its saved scene context and returns `200` with the saved shot. |
 | `POST /shots/{id}/image` | Calls `storyboard.generateImage(id)` with the saved inputs and returns the updated shot and `imageUrl` after saving. Missing prerequisites give `409`, an overlength prompt gives `400` and an AI failure gives `502`. |
 | `GET /shots/{id}/image` | Calls `storyboard.readImage(id)` and serves the stored PNG with caching disabled. A missing shot or image gives `404`. |
 
 ## Helper methods and request data
+
+**`dispatchSceneChild(method, action, sceneId)`** handles GET for the shot list and POST for breakdown and shared context. Generation POSTs use saved records and take an empty body. Missing prerequisites propagate as `409`; provider errors and invalid generated plans propagate as `502`.
 
 **`dispatchShotImage(method, id)`** handles the exact `/image` suffix after a shot ID. POST generates or regenerates from saved inputs and takes no request body. GET reads the current image and returns an `ApiResponse.png`. Other methods throw `RecordNotFoundException`.
 
@@ -65,7 +70,7 @@ See the companion notes for [Main](../Main.java.md), [ApiHandler](ApiHandler.jav
 
 **`writeScene(json, scene)`** writes the saved `id`, `projectId`, `title`, `description`, `location`, `timeOfDay`, `dialogue` and `visualContext`. It emits JSON `null` for optional fields without a saved value. The same writer handles individual responses and scene lists.
 
-**`listShots(sceneId)`** calls the service to retrieve the committed shots for the scene in numeric order. It returns an array whose items are serialized with `writeShot`. A missing scene propagates `RecordNotFoundException`.
+**`writeShots(json, shots)`** serializes the supplied ordered shot array with `writeShot`. The same writer serves a committed shot list and a new breakdown.
 
 **`readShotChanges(json)`** reads `description`, `shotSize`, `cameraAngle`, `cameraMovement` and `frameDescription` through `JsonRequests.readObject`. It accepts JSON strings and carries omitted fields as null in `StoryboardService.ShotChanges`. Unsupported keys and non-string values throw `InvalidInputException`. The service validates that the patch includes at least one field and that supplied action and camera text contain nonblank text.
 

@@ -2,7 +2,7 @@
 title: FrameByFrame AI method calls
 ---
 flowchart LR
-    %% Arrows point from caller to callee. Dashed arrows show planned service calls.
+    %% Arrows point from caller to callee.
     subgraph storyboard["StoryboardService"]
         breakdown["generateBreakdown(sceneId) — Builds a prompt for the shot breakdown."]
         context["generateContext(sceneId) — Uses the reviewed shots for shared visual cues."]
@@ -27,9 +27,9 @@ flowchart LR
     end
     provider["Provider endpoints — ILMU for text and Cloudflare Workers AI for FLUX.1 Schnell."]
 
-    breakdown -.-> textEntry
-    context -.-> textEntry
-    description -.-> textEntry
+    breakdown --> textEntry
+    context --> textEntry
+    description --> textEntry
     serviceImage --> imageEntry
     textEntry -->|"ILMU text request"| generate
     imageEntry -->|"Cloudflare image request"| generate
@@ -45,8 +45,8 @@ flowchart LR
     content --> part
     inline -->|"Validate Base64 data"| decode
 
-    classDef planned fill:#EAF8F5,stroke:#08726A,color:#172B43
-    class breakdown,context,description planned
+    classDef service fill:#EAF8F5,stroke:#08726A,color:#172B43
+    class breakdown,context,description,serviceImage service
     classDef entry fill:#DFECFF,stroke:#2455A5,color:#172B43
     class textEntry,imageEntry entry
     classDef core fill:#EEF5FF,stroke:#2455A5,color:#172B43
