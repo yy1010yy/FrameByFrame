@@ -127,12 +127,18 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   if (!response.ok) {
     const backendError = isRecord(payload) ? payload : {}
-    const code = typeof backendError.error === 'string'
-      ? backendError.error
-      : `HTTP_${response.status}`
+    const hasBackendError = typeof backendError.error === 'string'
+    const proxyUnavailable = !hasBackendError && (response.status === 502 || response.status === 503)
+    const code = hasBackendError
+      ? backendError.error as string
+      : proxyUnavailable
+        ? 'SERVER_UNREACHABLE'
+        : `HTTP_${response.status}`
     const message = typeof backendError.message === 'string'
       ? backendError.message
-      : `The request failed with status ${response.status}.`
+      : proxyUnavailable
+        ? 'Could not reach the FrameByFrame server. Check that the backend is running and try again.'
+        : `The request failed with status ${response.status}.`
     throw new ApiError(message, code, response.status)
   }
 
