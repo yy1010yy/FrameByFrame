@@ -1,0 +1,61 @@
+---
+title: FrameByFrame AI method calls
+---
+flowchart LR
+    %% Arrows point from caller to callee. Dashed arrows show planned service calls.
+    subgraph storyboard["StoryboardService · planned callers"]
+        breakdown["generateBreakdown(sceneId) — Builds a prompt for the shot breakdown."]
+        context["generateContext(sceneId) — Uses the reviewed shots for shared visual cues."]
+        description["generateDescription(shotId) — Uses shared cues and the selected shot."]
+        serviceImage["generateImage(shotId) — Uses the saved description, camera and shared cues."]
+    end
+    subgraph aiClient["AiClient · implemented"]
+        textEntry["generateText(prompt) — Returns generated text."]
+        imageEntry["generateImage(prompt) — Returns PNG bytes."]
+        construct["AiClient() — Reads GEMINI_API_KEY and initializes both models."]
+        modelEnv["modelFromEnvironment(name, defaultModel) — Resolves GEMINI_TEXT_MODEL and GEMINI_IMAGE_MODEL."]
+        generate["generate(prompt, model, imageRequested) — Validates inputs, then sends the request and parses the reply."]
+        post["post(model, prompt, imageRequested, operation) — Builds the URL from MODEL_URL and reads the HTTPS reply."]
+        encode["encodeRequest(prompt, imageRequested) — Builds Gemini JSON. Adds IMAGE modality for image calls."]
+        response["readResponse(response, imageRequested) — Reads candidates and selects the first usable one."]
+        candidate["readCandidate(json) — Reads the finish reason and content."]
+        content["readContent(json, text) — Reads non-thought text and inline image parts."]
+        part["readPart(json) — Reads text, inline data or the thought flag."]
+        inline["readInlineImage(json) — Reads the image MIME type and base64 data."]
+        usable["Candidate.isUsable(imageRequested) — Checks the finish reason and the requested type of content."]
+        decode["decodePng(image) — Validates and converts the image to PNG."]
+    end
+    provider["Gemini generateContent endpoint — Receives the HTTPS POST at /v1beta/models/{model}:generateContent."]
+
+    breakdown -.-> textEntry
+    context -.-> textEntry
+    description -.-> textEntry
+    serviceImage -.-> imageEntry
+    textEntry -->|"textModel, false"| generate
+    imageEntry -->|"imageModel, true"| generate
+    imageEntry -->|"After generate returns"| decode
+    construct -->|"Resolves both models"| modelEnv
+    generate -->|"1. Send request"| post
+    generate -->|"2. Parse reply bytes"| response
+    post -->|"1. Encode prompt"| encode
+    post -->|"2. Send HTTPS POST"| provider
+    response -->|"Reads each candidate"| candidate
+    response -->|"Checks candidates"| usable
+    candidate --> content
+    content --> part
+    part -->|"For inline image data"| inline
+
+    classDef planned fill:#EAF8F5,stroke:#08726A,color:#172B43
+    class breakdown,context,description,serviceImage planned
+    classDef entry fill:#DFECFF,stroke:#2455A5,color:#172B43
+    class textEntry,imageEntry entry
+    classDef core fill:#EEF5FF,stroke:#2455A5,color:#172B43
+    class generate,post,response core
+    classDef detail fill:#FFFFFF,stroke:#5B718A,color:#172B43
+    class encode,candidate,content,part,inline,usable,decode detail
+    classDef external fill:#FFF5DF,stroke:#93620C,color:#172B43
+    class provider external
+    classDef setup fill:#F2F3F6,stroke:#5B718A,color:#172B43
+    class construct,modelEnv setup
+    style storyboard fill:#F6FBF9,stroke:#08726A,color:#172B43
+    style aiClient fill:#F4F8FF,stroke:#2455A5,color:#172B43
