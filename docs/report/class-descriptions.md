@@ -1,6 +1,6 @@
 # FrameByFrame | Java class descriptions
 
-**BE-06 checkpoint.** The HTTP scaffold, models, in-memory storage, snapshot persistence, project management, scene management and shot review routes are implemented. PNG storage, AI integration and report export are planned. The [class diagram](class-diagram.mmd) includes planned members, and the [technical design](../TECHNICAL_DESIGN.md) defines their contracts.
+**BE-07 checkpoint.** The HTTP scaffold, models, in-memory storage, snapshot persistence, project management, scene management, shot review routes and Gemini client are implemented. Storyboard generation routes, PNG storage and report export are planned. The [class diagram](class-diagram.mmd) includes planned members, and the [technical design](../TECHNICAL_DESIGN.md) defines their contracts.
 
 | Class Name | Type | Purpose / Responsibility |
 |---|---|---|
@@ -16,7 +16,7 @@
 | `JsonRequests` | Request reader | Uses Jackson Core to read one JSON object into a route-defined type. It rejects malformed JSON, duplicate fields and trailing values. |
 | `StoryboardService` | Application service | Loads the snapshot once and retains any load error. Reads committed records and validates edits. Project and scene deletion remove descendant records. Shot deletion renumbers later shots in the same scene. Its synchronized `mutate` method saves each change before publishing it. |
 | `StoryboardData` | In-memory record storage | Owns `FilmProject[] projects`, `Scene[] scenes` and `Shot[] shots`, each with its own integer count. Appends reject duplicate IDs within a record type and grow the relevant array when full. Lookup, replacement and removal locate records by stable ID. Removal compacts the array and clears its last occupied slot. `scenesForProject` keeps storage order, and `shotsForScene` sorts the selected shots by `shotNumber`. Array reads return copies. |
-| `AiClient` | AI integration | Uses `HttpURLConnection` for outbound HTTPS calls. `suggestShots` returns camera suggestions for the service to validate and number. `describeContext` establishes scene continuity. `describeFrame` and `illustrateFrame` combine that context with the selected shot. The latter supplies validated PNG bytes for local storage. |
+| `AiClient` | AI integration | Uses `HttpURLConnection` to call Gemini over HTTPS with a key from the Java environment. `generateText(prompt)` returns final response text. `generateImage(prompt)` validates the provider image and returns PNG bytes. Later stages supply storyboard prompts and persist results through the service. |
 | `FileStore` | File persistence | Uses the configured data directory. `load` initialises an empty snapshot or rebuilds and validates the record arrays and counts. `save` validates the candidate and atomically replaces `storyboard.txt` after a complete write to a temporary sibling file. |
 | `SnapshotJson` | Snapshot codec | Uses Jackson Core to read a complete tagged record per line into typed storage and write one escaped UTF-8 JSON object per record. |
 | `InvalidInputException` | Custom exception | Signals malformed request data, a blank required field or an unsupported edit field. The handler detects malformed input itself or catches a validation failure from the service and returns HTTP 400. |

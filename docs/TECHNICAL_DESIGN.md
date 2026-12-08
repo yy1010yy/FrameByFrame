@@ -150,7 +150,7 @@ The diagram shows selected members. The record table above defines the complete 
 | `ApiHandler` | Implements Java’s `HttpHandler`. Reads the method, path and JSON body, dispatches to the service, translates exceptions into HTTP responses and serves validated PNG bytes. |
 | `StoryboardService` | Implements project and scene CRUD, ordered shot lookup, editing, generation and export. Validates ownership and prerequisites. Returns success only after the requested write succeeds. |
 | `StoryboardData` | Owns the three typed arrays and counters. Finds records by ID, filters children by parent, and updates counts and shot order during deletion. |
-| `AiClient` | Uses `java.net.HttpURLConnection` for outbound text and image requests. Opening an HTTPS provider URL gives an `HttpsURLConnection`, a subclass of `HttpURLConnection`. Builds stage-specific prompts, checks provider responses and returns shot suggestions, context text, description text or image bytes. |
+| `AiClient` | Uses `java.net.HttpURLConnection` for outbound text and image requests. Opening an HTTPS provider URL gives an `HttpsURLConnection`, a subclass of `HttpURLConnection`. The client accepts a prompt and returns generated text or PNG bytes. Storyboard operations supply stage-specific prompts and interpret the results. |
 | `FileStore` | Loads and saves the record snapshot, stores and reads local PNGs, and writes the assembled report to disk. Resolves paths relative to the application data directory. |
 | `ReportEntry` and its subclasses | Supply the three section formats needed by a real feature. A project writes the film heading, genre and synopsis. A scene writes the setting, action and dialogue. A shot writes its numbered camera plan, frame description and image reference. |
 
@@ -207,6 +207,8 @@ For example, the request body for `PATCH /api/shots/H1` can be `{"frameDescripti
 ```
 
 ## 5. Generation, review and recovery
+
+Configure `GEMINI_API_KEY` in the Java process environment. The optional `GEMINI_TEXT_MODEL` and `GEMINI_IMAGE_MODEL` variables select model IDs for the same Gemini HTTPS endpoint. The defaults are `gemini-3.1-flash-lite` and `gemini-3.1-flash-image`. The client sends the credential in the provider request header. [Gemini API reference](https://ai.google.dev/api/generate-content) · [Gemini models](https://ai.google.dev/gemini-api/docs/models)
 
 | Stage | Java input and processing | Saved result and creator decision |
 |---|---|---|

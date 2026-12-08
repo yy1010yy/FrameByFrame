@@ -54,10 +54,9 @@ classDiagram
     }
     class AiClient {
         <<AI integration>>
-        +suggestShots(Scene scene) Shot[]
-        +describeContext(Scene scene, Shot[] shots, int shotCount) String
-        +describeFrame(Scene scene, Shot shot) String
-        +illustrateFrame(Scene scene, Shot shot) byte[]
+        +AiClient()
+        +generateText(String prompt) String
+        +generateImage(String prompt) byte[]
     }
     class FileStore {
         <<file persistence>>
