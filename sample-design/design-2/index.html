@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FrameByFrame · Design 2</title>
+  <link rel="stylesheet" href="variables.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="art.js" defer></script>
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to workspace</a>
+  <header class="bar">
+    <nav aria-label="Main navigation"><a class="brand" href="#projects" aria-label="FrameByFrame projects">FrameByFrame</a></nav>
+    <div class="preview-picker">
+      <label for="preset">Preview</label>
+      <select id="preset">
+        <option value="">Choose a screen</option>
+        <option value="library">Projects</option>
+        <option value="scene">Scene editor</option>
+        <option value="start">Before breakdown</option>
+        <option value="breakdown-error">Breakdown failed</option>
+        <option value="plan">Camera plan</option>
+        <option value="context-error">Shared context failed</option>
+        <option value="words">Frame descriptions</option>
+        <option value="description-error">Frame description failed</option>
+        <option value="board">Illustrated storyboard</option>
+        <option value="partial">Image retry</option>
+        <option value="regeneration">Regeneration failed</option>
+        <option value="missing">Saved image missing</option>
+        <option value="export-error">Export failed</option>
+        <option value="empty">Empty library</option>
+        <option value="loading">Library loading</option>
+        <option value="offline">Library unavailable</option>
+      </select>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <p id="live" class="visually-hidden" role="status"></p>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+</body>
+</html>
