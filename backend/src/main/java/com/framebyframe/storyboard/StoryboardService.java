@@ -166,6 +166,58 @@ public final class StoryboardService {
         return committed.shotsForScene(sceneId);
     }
 
+    public synchronized Shot[] generateBreakdown(String sceneId) throws DataPersistenceException,
+            RecordNotFoundException, InvalidInputException, InvalidStoryboardException, AIServiceException {
+        requireAvailable();
+        Scene scene = committed.findScene(sceneId);
+        if (scene.description == null || scene.description.isBlank()) {
+            throw new InvalidStoryboardException("Save a scene description before generating a shot breakdown.");
+        }
+        if (committed.shotsForScene(sceneId).length != 0) {
+            throw new InvalidStoryboardException("This scene already has a shot plan.");
+        }
+        var suggestions = StoryboardGeneration.readBreakdown(ai.generateText(StoryboardGeneration.breakdownPrompt(scene)));
+        return mutate(candidate -> {
+            Shot[] shots = new Shot[suggestions.length];
+            for (int i = 0; i < shots.length; i++) {
+                var suggestion = suggestions[i];
+                shots[i] = new Shot(UUID.randomUUID().toString(), sceneId, i + 1, suggestion.description(),
+                        suggestion.shotSize(), suggestion.cameraAngle(), suggestion.cameraMovement(), null, null);
+                candidate.appendShot(shots[i]);
+            }
+            return shots;
+        });
+    }
+
+    public synchronized Scene generateContext(String sceneId) throws DataPersistenceException, RecordNotFoundException,
+            InvalidInputException, InvalidStoryboardException, AIServiceException {
+        requireAvailable();
+        Scene scene = committed.findScene(sceneId);
+        Shot[] shots = committed.shotsForScene(sceneId);
+        if (shots.length == 0) {
+            throw new InvalidStoryboardException("Save a shot plan before generating shared visual context.");
+        }
+        String context = ai.generateText(StoryboardGeneration.contextPrompt(scene, shots)).strip();
+        Scene updated = new Scene(scene.id, scene.projectId, scene.title, scene.description, scene.location,
+                scene.timeOfDay, scene.dialogue, context);
+        return mutate(candidate -> {
+            candidate.replaceScene(updated);
+            return updated;
+        });
+    }
+
+    public synchronized Shot generateDescription(String shotId) throws DataPersistenceException,
+            RecordNotFoundException, InvalidInputException, InvalidStoryboardException, AIServiceException {
+        requireAvailable();
+        Shot shot = committed.findShot(shotId);
+        Scene scene = committed.findScene(shot.sceneId);
+        if (scene.visualContext == null || scene.visualContext.isBlank()) {
+            throw new InvalidStoryboardException("Save scene context before generating a frame description.");
+        }
+        String description = ai.generateText(StoryboardGeneration.descriptionPrompt(scene, shot)).strip();
+        return updateShot(shotId, new ShotChanges(null, null, null, null, description));
+    }
+
     public synchronized Shot generateImage(String shotId) throws DataPersistenceException, RecordNotFoundException,
             InvalidInputException, InvalidStoryboardException, AIServiceException {
         requireAvailable();
