@@ -67,8 +67,9 @@ Document the code and behaviour that exist at that checkpoint. Replace proposed 
 - [x] **BE-07 · Implement outbound provider communication in `AiClient`.** Use `java.net.HttpURLConnection` with HTTPS provider URLs for text and image requests. Read credentials from the Java environment. Handle timeouts, provider errors and unusable responses as `AIServiceException`.
   - **Depends on** BE-02 for record types. Provider access is needed for live verification; controlled sample responses can exercise parsing and failure handling beforehand.
   - **Acceptance:** Java can obtain a text result and decode a valid image response. A timeout or unusable response produces a controlled provider error. Browser requests, client assets and public errors contain no provider credentials. Covers NF-02 and NF-05.
-  - **Verified with controlled responses:** `AiClient` uses Gemini for text and Nano Banana for images. The [AI feature report](report/implementation-summary.md#36-ai-feature) records the parsing and error handling checks.
-  - [ ] **Live verification:** Run a text request and an image request from a Java environment with `GEMINI_API_KEY` configured.
+  - **Provider configuration:** `AiClient` uses ILMU for text and Nano Banana for images. The [AI feature report](report/implementation-summary.md#36-ai-feature) records the parsing and error handling checks.
+  - [x] **Live text verification:** Sent a storyboard prompt through `AiClient.generateText` with `ILMU_API_KEY` and received generated text from ILMU.
+  - [ ] **Live image verification:** Run an image request with `GEMINI_API_KEY` configured in the Java environment.
 
 - [ ] **BE-08 · Generate and commit a shot breakdown.** Implement `generateBreakdown(sceneId)` and `POST /scenes/{id}/breakdown`. Use the saved scene, request approximately 3–5 shots, validate each suggested action and camera field, then assign stable IDs and sequential numbers. Save the complete sequence together.
   - **Depends on** BE-06 and BE-07. Handoff to FE-06.

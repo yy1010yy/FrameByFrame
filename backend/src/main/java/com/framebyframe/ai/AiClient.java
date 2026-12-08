@@ -22,8 +22,9 @@ import java.net.URL;
 import java.util.Base64;
 
 public final class AiClient {
-    private static final String MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
-    private static final String TEXT_MODEL = "gemini-3.1-flash-lite";
+    private static final String GEMINI_MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
+    private static final String ILMU_MODEL_URL = "https://api.ilmu.ai/gemini/v1beta/models/";
+    private static final String TEXT_MODEL = "ilmu-mini-v3.3";
     private static final String IMAGE_MODEL = "gemini-3.1-flash-image";
     private static final int CONNECT_TIMEOUT_MS = 10_000;
     private static final int READ_TIMEOUT_MS = 120_000;
@@ -32,19 +33,23 @@ public final class AiClient {
     private static final long MAX_IMAGE_PIXELS = 4096L * 4096;
     private static final JsonFactory JSON = new JsonFactory();
 
-    private final String apiKey;
+    private final String textApiKey;
+    private final String imageApiKey;
     private final String textModel;
     private final String imageModel;
     private final ConnectionFactory connections;
 
     public AiClient() {
-        this(System.getenv("GEMINI_API_KEY"), modelFromEnvironment("GEMINI_TEXT_MODEL", TEXT_MODEL),
+        this(System.getenv("ILMU_API_KEY"), System.getenv("GEMINI_API_KEY"),
+                modelFromEnvironment("ILMU_TEXT_MODEL", TEXT_MODEL),
                 modelFromEnvironment("GEMINI_IMAGE_MODEL", IMAGE_MODEL),
                 url -> (HttpURLConnection) url.openConnection());
     }
 
-    AiClient(String apiKey, String textModel, String imageModel, ConnectionFactory connections) {
-        this.apiKey = apiKey;
+    AiClient(String textApiKey, String imageApiKey, String textModel, String imageModel,
+             ConnectionFactory connections) {
+        this.textApiKey = textApiKey;
+        this.imageApiKey = imageApiKey;
         this.textModel = textModel;
         this.imageModel = imageModel;
         this.connections = connections;
@@ -70,10 +75,11 @@ public final class AiClient {
 
     private Candidate generate(String prompt, String model, boolean imageRequested) throws AIServiceException {
         String operation = imageRequested ? "AI image generation" : "AI text generation";
+        String apiKey = imageRequested ? imageApiKey : textApiKey;
         if (apiKey == null || apiKey.isBlank()) {
             throw new AIServiceException(operation + " is unavailable because the provider key is missing.", null);
         }
-        if (model == null || !model.matches("[a-zA-Z0-9][a-zA-Z0-9_-]*")) {
+        if (model == null || !model.matches("[a-zA-Z0-9][a-zA-Z0-9_.-]*")) {
             throw new AIServiceException(operation + " has an invalid provider model configuration.", null);
         }
         if (prompt == null || prompt.isBlank()) {
@@ -82,7 +88,7 @@ public final class AiClient {
 
         byte[] response;
         try {
-            response = post(model, prompt, imageRequested, operation);
+            response = post(model, apiKey, prompt, imageRequested, operation);
         } catch (SocketTimeoutException timeout) {
             throw new AIServiceException(operation + " timed out.", timeout);
         } catch (IOException | IllegalArgumentException failure) {
@@ -99,10 +105,11 @@ public final class AiClient {
         throw new AIServiceException(operation + " returned an unusable response.", null);
     }
 
-    private byte[] post(String model, String prompt, boolean imageRequested, String operation)
+    private byte[] post(String model, String apiKey, String prompt, boolean imageRequested, String operation)
             throws IOException, AIServiceException {
         byte[] request = encodeRequest(prompt, imageRequested);
-        URL url = URI.create(MODEL_URL + model + ":generateContent").toURL();
+        String modelUrl = imageRequested ? GEMINI_MODEL_URL : ILMU_MODEL_URL;
+        URL url = URI.create(modelUrl + model + ":generateContent").toURL();
         HttpURLConnection connection = connections.open(url);
         try {
             connection.setRequestMethod("POST");
@@ -110,7 +117,11 @@ public final class AiClient {
             connection.setReadTimeout(READ_TIMEOUT_MS);
             connection.setInstanceFollowRedirects(false);
             connection.setDoOutput(true);
-            connection.setRequestProperty("x-goog-api-key", apiKey);
+            if (imageRequested) {
+                connection.setRequestProperty("x-goog-api-key", apiKey);
+            } else {
+                connection.setRequestProperty("Authorization", "Bearer " + apiKey);
+            }
             connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
             connection.setRequestProperty("Accept", "application/json");
             connection.setFixedLengthStreamingMode(request.length);
