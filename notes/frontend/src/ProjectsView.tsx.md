@@ -1,6 +1,6 @@
 # ProjectsView.tsx
 
-`ProjectsView` provides the project library and project detail screen. It uses the typed `api` module for Java requests and keeps drafts, loading feedback and operation feedback in React state.
+`ProjectsView` provides the project library and project detail screen. It uses the typed `api` module for Java requests and keeps drafts, loading feedback and operation feedback in React state. The selected project detail embeds `ScenesView`, which loads and edits only that project’s scenes and sends storyboard selection back to `App`.
 
 ## Helpers and state
 
@@ -17,6 +17,7 @@
 - `saveProject(event)` checks that the title has non-whitespace content, keeps the form open and shows feedback on invalid input, then calls `api.createProject` or `api.updateProject` with only title, genre and synopsis. On success it inserts or replaces the returned record and closes the form. On failure it displays the usable request message and preserves the draft.
 - `openProjectDetails(project)` fetches the current record by ID with `api.getProject`, then renders its saved title, genre and synopsis. A failed read leaves the library in place and shows the error.
 - `deleteProject(project)` calls `api.deleteProject`, removes only the deleted ID from the local list after success, and shows errors without removing the record when the request fails.
+- `ProjectsView({ onOpenScene })` receives the route callback from `App` and forwards it through `ProjectDetails` to `ScenesView`.
 - The main render distinguishes loading, load failure with a retry action, successful empty state and the project-card list. Each project card offers open, edit and a two-step delete action. The create/edit form and project detail screen are separate components below.
 
 ## `ProjectForm`
@@ -25,4 +26,4 @@
 
 ## `ProjectDetails`
 
-`ProjectDetails` renders the saved project's title, genre, synopsis and ID after an explicit open request. Its callbacks return to the list or start editing the shown record.
+`ProjectDetails` renders the saved project's title, genre, synopsis and ID after an explicit open request. Its callbacks return to the list or start editing the shown record. It renders `ScenesView` keyed by project ID so scene requests and drafts do not carry over when a different project opens.

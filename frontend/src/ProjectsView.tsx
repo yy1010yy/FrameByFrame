@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError, type FilmProject, type FilmProjectFields } from './api'
+import ScenesView from './ScenesView'
 
 type LoadState = 'loading' | 'ready' | 'error'
 
@@ -15,7 +16,11 @@ function messageFor(failure: unknown): string {
   return 'Something went wrong. Please try again.'
 }
 
-function ProjectsView() {
+interface ProjectsViewProps {
+  onOpenScene: (sceneId: string, projectId: string) => void
+}
+
+function ProjectsView({ onOpenScene }: ProjectsViewProps) {
   const [projects, setProjects] = useState<FilmProject[]>([])
   const [loadState, setLoadState] = useState<LoadState>('loading')
   const [loadError, setLoadError] = useState('')
@@ -160,6 +165,7 @@ function ProjectsView() {
           project={openProject}
           onBack={() => setOpenProject(null)}
           onEdit={() => startEditing(openProject)}
+          onOpenScene={onOpenScene}
         />
       ) : (
         <section className="projects-page">
@@ -391,9 +397,10 @@ interface ProjectDetailsProps {
   project: FilmProject
   onBack: () => void
   onEdit: () => void
+  onOpenScene: (sceneId: string, projectId: string) => void
 }
 
-function ProjectDetails({ project, onBack, onEdit }: ProjectDetailsProps) {
+function ProjectDetails({ project, onBack, onEdit, onOpenScene }: ProjectDetailsProps) {
   return (
     <section className="project-details-page">
       <button type="button" className="back-link" onClick={onBack}><span aria-hidden="true">←</span> All projects</button>
@@ -416,6 +423,7 @@ function ProjectDetails({ project, onBack, onEdit }: ProjectDetailsProps) {
         <span className="detail-note-icon" aria-hidden="true">✳</span>
         <div><strong>Project opened</strong><p>These details were loaded from your saved project.</p></div>
       </div>
+      <ScenesView key={project.id} project={project} onOpenScene={onOpenScene} />
     </section>
   )
 }
