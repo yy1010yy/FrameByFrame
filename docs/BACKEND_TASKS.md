@@ -1,6 +1,6 @@
 # FrameByFrame | Backend implementation tasks
 
-**Status: 5 of 12 tasks complete.** Check off a task once its acceptance criteria pass. Implement the Java classes against the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd). All routes below are relative to `/api`.
+**Status: 7 of 12 tasks implemented.** BE-07 still needs live Gemini verification. Implement the Java classes against the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd). All routes below are relative to `/api`.
 
 Use the [proposed backend package layout](TECHNICAL_DESIGN.md#proposed-backend-package-layout) to locate the classes for your task and see how a request passes between them.
 
@@ -56,16 +56,19 @@ Document the code and behaviour that exist at that checkpoint. Replace proposed 
   - **Verified** over HTTP across Java 25 restarts with scenes in two projects, a snapshot seeded with shots and visual context, and a forced save failure. [Scene CRUD methods and evidence](report/implementation-summary.md#32-key-methods-and-business-rules)
   - **Contribution record:** Codex implemented and verified the scene API and shared deletion logic, and updated the report and code notes.
 
-- [ ] **BE-06 · Implement ordered shot reads, edits and deletion.** Serve `GET /scenes/{id}/shots` and `PATCH` or `DELETE /shots/{id}`. Accept edits to action, camera choices and frame description. Keep IDs and image paths server-owned. Renumber surviving shots within the affected scene.
+- [x] **BE-06 · Implement ordered shot reads, edits and deletion.** Serve `GET /scenes/{id}/shots` and `PATCH` or `DELETE /shots/{id}`. Accept edits to action, camera choices and frame description. Keep IDs and image paths server-owned. Renumber surviving shots within the affected scene.
   - **Depends on** BE-05. Use a sample snapshot with shots until breakdown is available. Handoff to FE-05 and FE-06.
   - **Acceptance:** Edit one shot and delete a middle shot. The next read returns the correct sequence, with each survivor’s description and image reference attached to its original ID. An unsupported field is rejected and another scene retains its numbering. Covers FR-07.
+  - **Verified** over HTTP with a seeded snapshot and a Java 25 restart. A middle deletion closed the numbering gap and preserved the surviving shot’s image association and edit. Rejected patches and a forced save failure preserved the committed snapshot. [Shot methods and evidence](report/implementation-summary.md#32-key-methods-and-business-rules)
+  - **Contribution record:** Codex implemented and verified the shot routes and service operations and updated the report and code notes.
 
 ## Phase 3 · Implement AI generation and the review boundaries
 
-- [ ] **BE-07 · Implement outbound provider communication in `AiClient`.** Use `java.net.HttpURLConnection` with HTTPS provider URLs for text and image requests. Read credentials from the Java environment. Handle timeouts, provider errors and unusable responses as `AIServiceException`.
+- [x] **BE-07 · Implement outbound provider communication in `AiClient`.** Use `java.net.HttpURLConnection` with HTTPS provider URLs for text and image requests. Read credentials from the Java environment. Handle timeouts, provider errors and unusable responses as `AIServiceException`.
   - **Depends on** BE-02 for record types. Provider access is needed for live verification; controlled sample responses can exercise parsing and failure handling beforehand.
   - **Acceptance:** Java can obtain a text result and decode a valid image response. A timeout or unusable response produces a controlled provider error. Browser requests, client assets and public errors contain no provider credentials. Covers NF-02 and NF-05.
-  - **Implementation:** `AiClient` uses Gemini for text and Nano Banana for images. Controlled verification is documented in the [AI feature report](report/implementation-summary.md#36-ai-feature). Live text and image calls remain pending until a Java environment has `GEMINI_API_KEY` configured.
+  - **Verified with controlled responses:** `AiClient` uses Gemini for text and Nano Banana for images. The [AI feature report](report/implementation-summary.md#36-ai-feature) records the parsing and error handling checks.
+  - [ ] **Live verification:** Run a text request and an image request from a Java environment with `GEMINI_API_KEY` configured.
 
 - [ ] **BE-08 · Generate and commit a shot breakdown.** Implement `generateBreakdown(sceneId)` and `POST /scenes/{id}/breakdown`. Use the saved scene, request approximately 3–5 shots, validate each suggested action and camera field, then assign stable IDs and sequential numbers. Save the complete sequence together.
   - **Depends on** BE-06 and BE-07. Handoff to FE-06.

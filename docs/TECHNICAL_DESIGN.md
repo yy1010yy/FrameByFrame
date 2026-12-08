@@ -188,6 +188,8 @@ All routes below are relative to `/api`. JSON uses the field names in section 2.
 
 Scene writes require a nonblank `title` and string values for `description`, `location` and `timeOfDay`. `dialogue` accepts a string, JSON `null` or omission. On `PUT`, null or omitted dialogue clears the saved value. Java derives `projectId` from the create route, assigns the scene ID and carries forward the saved `visualContext` on updates. Scene responses include both IDs and all scene fields, with JSON `null` for unset dialogue or visual context. Listing scenes for an existing project with no scenes returns `[]`. An unknown project or scene returns 404.
 
+Shot patches require one or more editable fields with string values. Omitted fields keep their saved values. The action and camera fields require nonblank text when supplied. An empty `frameDescription` clears the saved text. Shot lists return `[]` for an existing scene with no shots. An unknown scene or shot returns 404. Deletion removes the shot record and renumbers later shots in that scene in one save. BE-10 adds image file serving.
+
 For example, the request body for `PATCH /api/shots/H1` can be `{"frameDescription":"Close-up of the letter. Her thumb covers the signature."}`. A successful response before image generation would be:
 
 ```json
