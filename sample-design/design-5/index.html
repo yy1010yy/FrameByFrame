@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FrameByFrame interactive storyboard studio design preview.">
+  <meta name="theme-color" content="#002642">
+  <title>FrameByFrame — Projects</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="art.js" defer></script>
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="nav">
+      <a class="wordmark" href="#projects"><span class="mark" aria-hidden="true"></span>FrameByFrame</a>
+      <nav aria-label="Main navigation">
+        <a href="#projects" class="nav-link">Projects</a>
+        <button class="nav-link" data-action="guide">Preview states</button>
+      </nav>
+      <button class="button nav-new" data-action="new-project"><span aria-hidden="true">+</span> New project</button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+  <div id="status" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
