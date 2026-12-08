@@ -1,10 +1,11 @@
 # ApiResponse.java
 
-Represents the HTTP status and an optional callback that writes a JSON body.
+Represents the HTTP status with a JSON body, PNG bytes or an empty response.
 
-- `ApiResponse(status, body)` stores those values. Callers use the factory methods.
+- `ApiResponse(status, body, png)` stores the status and body supplied by the factory methods.
 - `json(status, body)` requires a writer and rejects status 204.
+- `png(bytes)` requires a byte array and creates a 200 response.
 - `noContent()` creates an empty 204 response.
 - `error(status, code, message)` creates a JSON object with `error` and `message` fields.
-- `send(exchange)` sends headers only for an empty response or a HEAD request. For a JSON body it encodes into a byte buffer, sets the UTF-8 JSON content type, and sends the byte length and bytes.
+- `send(exchange)` writes PNG bytes with their length, `Content-Type: image/png` and `Cache-Control: no-store`. It sends headers only for an empty response or a JSON HEAD response. For other JSON responses it encodes into a byte buffer and sends the UTF-8 JSON content type, byte length and bytes.
 - `JsonBody.write(json)` supplies the fields to a Jackson `JsonGenerator` when the response is sent.

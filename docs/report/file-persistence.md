@@ -7,6 +7,7 @@
 | File name | Purpose | Line format | Example line |
 |---|---|---|---|
 | `storyboard.txt` | Restores project, scene and shot records when Java starts. | UTF-8 text. Each physical line is a complete JSON object. The `type` field identifies the record. | `{"type":"project","id":"P1","title":"New title","genre":"Drama","synopsis":"Synopsis"}` |
+| `images/frame-<unique suffix>.png` | Stores one generated illustration. The shot record points to the current file. | Binary PNG | `images/frame-61749.png` |
 | `exports/<sceneId>-<exportId>.txt` | Human-readable report for one scene, planned for BE-11. | Project and scene headings followed by ordered shot blocks. A labelled line presents a value, such as a camera choice or image location. | `Image: ../images/H1-G1.png` |
 
 These three lines are from the BE-03 restart check. The scene refers to project `P1`, and the shot refers to scene `S1`. Jackson escaped the quotes and newline in the dialogue while preserving its UTF-8 text.
@@ -25,7 +26,7 @@ The illustration itself is a binary PNG. In this example the shot stores `images
 |---|---|
 | First run and restart | `FileStore.load()` creates an empty snapshot in a fresh directory. On restart it reads into fresh typed arrays and checks the record fields, IDs, parent links, shot numbers and image paths before the service accepts the records. |
 | Save an edit | `StoryboardService.mutate` holds a single lock across copying the committed state, applying the edit, saving and publishing. `FileStore.save` closes a complete temporary sibling file before atomically replacing the snapshot. The service publishes the saved state only after replacement succeeds. The CRUD routes will call this method in BE-04 through BE-06. |
-| Generate or regenerate | BE-10 will write a PNG under a fresh generation ID before committing its path. Earlier exports can still reference earlier images. |
+| Generate or regenerate | The service writes a unique `images/frame-*.png` before committing its path. A failed snapshot save triggers cleanup of the new file. Earlier PNGs stay on disk so previously saved references can still resolve. |
 | Export | BE-11 will assemble the report and write it under `exports/`. |
 | Recover from missing or damaged files | `FileStore.load()` preserves the existing files and raises a load error if the snapshot is damaged or missing from a populated directory. Data routes return 503 and the server continues answering health requests. A missing PNG file does not prevent a valid shot record from loading. |
 

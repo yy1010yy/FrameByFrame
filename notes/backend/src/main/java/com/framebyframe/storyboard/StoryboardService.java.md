@@ -2,7 +2,7 @@
 
 `StoryboardService` owns the last saved storyboard in one Java server process.
 
-- `StoryboardService(files)` loads and retains the committed snapshot or records the startup failure so the server can keep serving health checks.
+- `StoryboardService(files)` creates an environment-configured `AiClient` and delegates to `StoryboardService(files, ai)`. The latter stores the supplied client and loads the committed snapshot or retains the startup failure so the server can still serve health checks.
 - `requireAvailable()` checks the startup result. If loading failed, it throws the retained `DataPersistenceException`.
 - `snapshot()` checks availability and returns a copy under the same lock as mutation. A caller can change the returned copy without modifying the committed state.
 - `listProjects()` returns the occupied project slots in their saved order under the service lock. `getProject(id)` returns the immutable project with that ID or throws `RecordNotFoundException`. Both check availability.
@@ -16,6 +16,8 @@
 - `deleteScene(id)` removes one scene and its shots through `mutate`. The same `removeSceneWithShots(candidate, sceneId)` helper removes each descendant scene when deleting a project. The helper throws `RecordNotFoundException` for a missing scene and operates only on the candidate so both deletion routes publish their changes in one save.
 - `validateSceneFields(title, description, location, timeOfDay)` requires a nonblank title and supplied strings for the other three fields. It throws `InvalidInputException` when a required value is missing or the title is blank. Dialogue is optional.
 - `listShots(sceneId)` checks availability and resolves the scene under the service lock. It returns that scene's shots ordered by their saved numbers or throws `RecordNotFoundException` if the scene is missing.
+- `generateImage(shotId)` holds the service lock to use the latest committed scene context, frame description and camera settings. Missing context or description raises `InvalidStoryboardException`. Overlength prompts raise `InvalidInputException` before a provider call. On success it writes a fresh PNG, saves its path on the selected shot and returns the saved replacement. Provider failures leave the current shot intact. If the snapshot save fails, it attempts to discard the new PNG while retaining the previous association.
+- `readImage(shotId)` resolves the image path from the committed shot and returns its PNG bytes through `FileStore`. A missing shot, missing association or missing file raises `RecordNotFoundException`.
 - `ShotChanges` carries the five editable text fields. Null represents an omitted field. Its `validate()` method rejects an empty patch and blank narrative or camera fields. An empty frame description can clear the saved text.
 - `updateShot(id, changes)` validates the patch and finds the shot inside the mutation. It saves a replacement with the original ID, scene, shot number and image path. `suppliedOrCurrent(supplied, current)` selects the supplied value when present and retains the current value when the input is omitted. A missing shot throws `RecordNotFoundException`.
 - `deleteShot(id)` finds and removes the selected shot and shifts the numbers of later shots in its scene down by one. Each replacement retains the shot's ID, creative text, camera settings and image path. The removal and renumbering share a save, a missing shot throws `RecordNotFoundException`, and image files remain available to existing exports.

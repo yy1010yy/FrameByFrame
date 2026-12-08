@@ -1,6 +1,6 @@
 # FrameByFrame | Backend implementation tasks
 
-**Status: 7 of 12 tasks implemented.** BE-07 still needs live Gemini verification. Implement the Java classes against the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd). All routes below are relative to `/api`.
+**Status: 8 of 12 tasks implemented.** The image routes have been verified with saved storyboard fixtures. BE-08 and BE-09 are needed to produce those inputs from the app. All routes below are relative to `/api`. See the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd).
 
 Use the [proposed backend package layout](TECHNICAL_DESIGN.md#proposed-backend-package-layout) to locate the classes for your task and see how a request passes between them.
 
@@ -67,9 +67,9 @@ Document the code and behaviour that exist at that checkpoint. Replace proposed 
 - [x] **BE-07 · Implement outbound provider communication in `AiClient`.** Use `java.net.HttpURLConnection` with HTTPS provider URLs for text and image requests. Read credentials from the Java environment. Handle timeouts, provider errors and unusable responses as `AIServiceException`.
   - **Depends on** BE-02 for record types. Provider access is needed for live verification; controlled sample responses can exercise parsing and failure handling beforehand.
   - **Acceptance:** Java can obtain a text result and decode a valid image response. A timeout or unusable response produces a controlled provider error. Browser requests, client assets and public errors contain no provider credentials. Covers NF-02 and NF-05.
-  - **Provider configuration:** `AiClient` uses ILMU for text and Nano Banana for images. The [AI feature report](report/implementation-summary.md#36-ai-feature) records the parsing and error handling checks.
+  - **Provider configuration:** `AiClient` uses ILMU for text and Cloudflare Workers AI's FLUX.1 Schnell for images. The [AI feature report](report/implementation-summary.md#36-ai-feature) records the checks.
   - [x] **Live text verification:** Sent a storyboard prompt through `AiClient.generateText` with `ILMU_API_KEY` and received generated text from ILMU.
-  - [ ] **Live image verification:** Run an image request with `GEMINI_API_KEY` configured in the Java environment.
+  - [x] **Live image verification:** Called FLUX.1 Schnell through `AiClient.generateImage` with the Cloudflare account ID and token in the Java environment. Java decoded the response to a 1024 × 1024 PNG.
 
 - [ ] **BE-08 · Generate and commit a shot breakdown.** Implement `generateBreakdown(sceneId)` and `POST /scenes/{id}/breakdown`. Use the saved scene, request approximately 3–5 shots, validate each suggested action and camera field, then assign stable IDs and sequential numbers. Save the complete sequence together.
   - **Depends on** BE-06 and BE-07. Handoff to FE-06.
@@ -79,8 +79,8 @@ Document the code and behaviour that exist at that checkpoint. Replace proposed 
   - **Depends on** BE-08. Handoff to FE-07.
   - **Acceptance:** Generate context for a scene with two shots. Verify both description requests use the same character, environment and style cues and that a saved camera edit reaches the appropriate prompt. A missing prerequisite returns 409. A description failure preserves the context and the other shot’s reviewed text. Covers FR-04 and FR-05.
 
-- [ ] **BE-10 · Generate, regenerate and serve local PNGs.** Implement `POST /shots/{id}/image` and `GET /shots/{id}/image`. Use the latest saved frame description, camera choices and shared context for the Nano Banana request. Validate the bytes, write a PNG under a fresh generation ID, then commit its relative path to the selected shot. Return its API `imageUrl` in JSON.
-  - **Depends on** BE-03, BE-07 and BE-09. Handoff to FE-08.
+- [x] **BE-10 · Generate, regenerate and serve local PNGs.** `POST /shots/{id}/image` sends the latest saved frame description, camera choices and shared context to FLUX.1 Schnell. Java writes a fresh PNG, commits its relative path on the selected shot and returns its API `imageUrl`. `GET /shots/{id}/image` serves the current PNG.
+  - **Depends on** BE-03 and BE-07. BE-08 and BE-09 supply the saved shots and visual context in the complete workflow. Handoff to FE-08.
   - **Acceptance:** Generate two images and regenerate one. The selected GET serves the new PNG with `Content-Type: image/png` and `Cache-Control: no-store`. The neighbour keeps its original image. A failed provider call or snapshot commit retains the previous image association and description. A missing PNG returns 404 while the shot stays readable. Covers FR-06 and FR-08.
 
 ## Phase 4 · Export and verify the integrated system

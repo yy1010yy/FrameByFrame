@@ -12,7 +12,7 @@
 
 | Method or operation | What it does and the rule it enforces |
 |---|---|
-| `ApiHandler.handle(exchange)` | Dispatches the HTTP method, API-relative path and body stream. Sends a JSON response or an empty 204 and translates custom exceptions to HTTP errors. |
+| `ApiHandler.handle(exchange)` | Dispatches the HTTP method, API-relative path and body stream. Sends JSON, a PNG or an empty 204 and translates custom exceptions to HTTP errors. |
 | `ApiRoutes.dispatch(method, path, body)` | Dispatches health, project, scene and shot operations. Write routes read editable fields from JSON and take parent or record IDs from the path. |
 | `StoryboardService.listProjects()` and `getProject(id)` | Return committed projects in storage order or read one project by ID. A missing ID gives HTTP 404. |
 | `StoryboardService.createProject(title, genre, synopsis)` and `updateProject(id, title, genre, synopsis)` | Require a nonblank title and supplied genre and synopsis. Java generates a UUID on creation. Updates keep the existing ID. The methods return after the snapshot commit succeeds. |
@@ -37,15 +37,13 @@
 
 **Shot HTTP verification.** A seeded Java 25 snapshot stored shots out of order. The API returned them in story order and accepted both full and partial edits. Deleting a middle shot returned an empty 204 and closed the gap within its scene. The next Java process returned the surviving shots with their original IDs, saved edits and image associations. Invalid and server-owned fields returned 400. A Windows file lock forced a deletion to return 500, and the committed shot records and numbering remained readable.
 
-**Planned image generation guard.** The following fragment illustrates the prerequisite check for a scene and shot.
+**Image generation guard.** The service checks the saved scene context and frame description before calling the provider.
 
 ```java
-if (scene.visualContext.isBlank() || shot.frameDescription.isBlank()) {
-    throw new InvalidStoryboardException(
-        "Generate scene context and save a frame description before requesting an image.");
+if (scene.visualContext == null || scene.visualContext.isBlank()
+        || shot.frameDescription == null || shot.frameDescription.isBlank()) {
+    throw new InvalidStoryboardException("Save scene context and a frame description before generating an image.");
 }
-byte[] png = ai.illustrateFrame(scene, shot);
-String imagePath = files.writeImage(shot.id, png);
 ```
 
 ```java
@@ -80,9 +78,9 @@ The [technical design](../TECHNICAL_DESIGN.md) contains the full route contract.
 
 ## 3.6 AI feature
 
-BE-07 implements [`AiClient`](../../backend/src/main/java/com/framebyframe/ai/AiClient.java). Text requests use ILMU's Gemini-compatible HTTPS endpoint and default to `ilmu-mini-v3.3`. Image requests use Google's Gemini HTTPS endpoint, default to `gemini-3.1-flash-image`, and return PNG bytes after decoding a PNG or JPEG response. Each provider uses its own key from the Java process environment. The client uses connect and read timeouts, checks provider status and returns controlled errors for unusable output. [ILMU Gemini compatibility](https://docs.ilmu.ai/docs/getting-started/sdks) · [Gemini API reference](https://ai.google.dev/api/generate-content)
+BE-07 implements [`AiClient`](../../backend/src/main/java/com/framebyframe/ai/AiClient.java). Text requests use ILMU's Gemini-compatible HTTPS endpoint and default to `ilmu-mini-v3.3`. Image requests go to Cloudflare Workers AI's FLUX.1 Schnell using the Cloudflare account ID and API token. The Java client checks the reply, decodes the Base64 image and returns PNG bytes. [ILMU Gemini compatibility](https://docs.ilmu.ai/docs/getting-started/sdks) · [FLUX.1 Schnell API](https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/)
 
-A controlled Java 25 check verified prompt encoding, separate provider endpoints and credentials, multipart ILMU text, Gemini PNG decoding, and errors for missing credentials, unsuccessful status and unusable output. Earlier checks also covered timeouts, JPEG decoding and the HTTP 502 mapping for `AIServiceException`. A live ILMU call through `AiClient.generateText` returned a storyboard description. Live Gemini image verification remains pending.
+A live request through `AiClient.generateImage` converted the FLUX.1 Schnell response to a 1024 × 1024 PNG. A Java 25 loopback check with fixture provider responses verified the separate request formats and credentials, multipart ILMU text, image generation and regeneration, PNG retrieval after restart, missing-image handling and the prompt length limit. The check also verified that provider errors and snapshot-save errors preserved the previous image, and that a failed save removed the new uncommitted PNG.
 
 **Illustrative scene input:** “At dusk in the study, a student unfolds a letter under a desk lamp. Her thumb covers the signature.” The following outputs are examples written for the report. A real provider response and its rendered frame are pending.
 
@@ -91,7 +89,7 @@ A controlled Java 25 check verified prompt encoding, separate provider endpoints
 | Scene breakdown | From the written scene, suggest (1) a static eye-level wide shot of the study, (2) a static high-angle close-up of the unfolding letter and (3) a static eye-level close-up of the student’s reaction. | Save the ordered camera plan. The creator may change the angle, framing or action before continuing. |
 | Shared visual context | From the scene and reviewed shots, propose a blue cardigan, a wooden desk, warm light from one desk lamp and a pencil-sketch style. | Save those details once on the scene and supply them with each description and illustration request. |
 | Individual frame description | For shot 2, use the approved angle and context. Example output reads, “Seen from above, the student’s blue cuff rests against the wooden desk. Her thumb hides the signature in the pool of lamplight.” | Save the text on the selected shot and let the creator edit it before generating the image. |
-| Storyboard illustration | The proposed Nano Banana request includes the saved frame description, camera choices and shared context. The expected result is image data showing the overhead view of the letter. | Java validates the returned image, stores a local PNG and associates it with the shot. A failed request leaves the shot and reviewed description available for retry. |
+| Storyboard illustration | The FLUX.1 Schnell request includes the saved frame description, camera choices and shared context. The expected result is an illustration of the overhead view of the letter. | Java validates the returned image, stores a local PNG and associates it with the shot. A failed request leaves the shot and reviewed description available for retry. |
 
 Shared context gives each request the same character and lighting cues. The creator reviews the resulting frames for visual differences and can regenerate a single illustration.
 

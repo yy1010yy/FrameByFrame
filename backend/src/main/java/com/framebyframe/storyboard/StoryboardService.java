@@ -1,20 +1,29 @@
 package com.framebyframe.storyboard;
 
+import com.framebyframe.ai.AiClient;
+import com.framebyframe.exception.AIServiceException;
 import com.framebyframe.exception.DataPersistenceException;
 import com.framebyframe.exception.InvalidInputException;
 import com.framebyframe.exception.InvalidStoryboardException;
 import com.framebyframe.exception.RecordNotFoundException;
 import com.framebyframe.persistence.FileStore;
 
+import java.io.IOException;
 import java.util.UUID;
 
 public final class StoryboardService {
     private final FileStore files;
+    private final AiClient ai;
     private final DataPersistenceException loadFailure;
     private StoryboardData committed;
 
     public StoryboardService(FileStore files) {
+        this(files, new AiClient());
+    }
+
+    public StoryboardService(FileStore files, AiClient ai) {
         this.files = files;
+        this.ai = ai;
         DataPersistenceException failure = null;
         try {
             committed = files.load();
@@ -155,6 +164,53 @@ public final class StoryboardService {
         requireAvailable();
         committed.findScene(sceneId);
         return committed.shotsForScene(sceneId);
+    }
+
+    public synchronized Shot generateImage(String shotId) throws DataPersistenceException, RecordNotFoundException,
+            InvalidInputException, InvalidStoryboardException, AIServiceException {
+        requireAvailable();
+        Shot shot = committed.findShot(shotId);
+        Scene scene = committed.findScene(shot.sceneId);
+        if (scene.visualContext == null || scene.visualContext.isBlank()
+                || shot.frameDescription == null || shot.frameDescription.isBlank()) {
+            throw new InvalidStoryboardException("Save scene context and a frame description before generating an image.");
+        }
+        String prompt = """
+                Create one still storyboard frame.
+                Frame description: %s
+                Shot size: %s
+                Camera angle: %s
+                Camera movement: %s
+                Shared visual context: %s
+                """.formatted(shot.frameDescription, shot.shotSize, shot.cameraAngle, shot.cameraMovement,
+                scene.visualContext).strip();
+        if (prompt.codePointCount(0, prompt.length()) > AiClient.MAX_IMAGE_PROMPT) {
+            throw new InvalidInputException("Shorten the frame description so the combined image prompt fits "
+                    + "within " + AiClient.MAX_IMAGE_PROMPT + " characters.");
+        }
+
+        String imagePath = files.writeImage(ai.generateImage(prompt));
+        Shot illustrated = new Shot(shot.id, shot.sceneId, shot.shotNumber, shot.description, shot.shotSize,
+                shot.cameraAngle, shot.cameraMovement, shot.frameDescription, imagePath);
+        try {
+            return mutate(candidate -> {
+                candidate.replaceShot(illustrated);
+                return illustrated;
+            });
+        } catch (DataPersistenceException | RecordNotFoundException | InvalidInputException
+                 | InvalidStoryboardException failure) {
+            try {
+                files.discardImage(imagePath);
+            } catch (IOException cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            }
+            throw failure;
+        }
+    }
+
+    public synchronized byte[] readImage(String shotId) throws DataPersistenceException, RecordNotFoundException {
+        requireAvailable();
+        return files.readImage(committed.findShot(shotId).imagePath);
     }
 
     public Shot updateShot(String id, ShotChanges changes) throws DataPersistenceException, InvalidInputException,
