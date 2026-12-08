@@ -1,6 +1,6 @@
 # FrameByFrame | Backend implementation tasks
 
-**Status: 5 of 12 tasks complete.** Each unchecked task is unstarted. Check it off once its acceptance criteria pass. Implement the Java classes against the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd). All routes below are relative to `/api`.
+**Status: 5 of 12 tasks complete.** Check off a task once its acceptance criteria pass. Implement the Java classes against the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd). All routes below are relative to `/api`.
 
 Use the [proposed backend package layout](TECHNICAL_DESIGN.md#proposed-backend-package-layout) to locate the classes for your task and see how a request passes between them.
 
@@ -65,6 +65,7 @@ Document the code and behaviour that exist at that checkpoint. Replace proposed 
 - [ ] **BE-07 · Implement outbound provider communication in `AiClient`.** Use `java.net.HttpURLConnection` with HTTPS provider URLs for text and image requests. Read credentials from the Java environment. Handle timeouts, provider errors and unusable responses as `AIServiceException`.
   - **Depends on** BE-02 for record types. Provider access is needed for live verification; controlled sample responses can exercise parsing and failure handling beforehand.
   - **Acceptance:** Java can obtain a text result and decode a valid image response. A timeout or unusable response produces a controlled provider error. Browser requests, client assets and public errors contain no provider credentials. Covers NF-02 and NF-05.
+  - **Implementation:** `AiClient` uses Gemini for text and Nano Banana for images. Controlled verification is documented in the [AI feature report](report/implementation-summary.md#36-ai-feature). Live text and image calls remain pending until a Java environment has `GEMINI_API_KEY` configured.
 
 - [ ] **BE-08 · Generate and commit a shot breakdown.** Implement `generateBreakdown(sceneId)` and `POST /scenes/{id}/breakdown`. Use the saved scene, request approximately 3–5 shots, validate each suggested action and camera field, then assign stable IDs and sequential numbers. Save the complete sequence together.
   - **Depends on** BE-06 and BE-07. Handoff to FE-06.

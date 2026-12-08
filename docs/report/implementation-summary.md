@@ -76,6 +76,10 @@ The [technical design](../TECHNICAL_DESIGN.md) contains the full route contract.
 
 ## 3.6 AI feature
 
+BE-07 implements [`AiClient`](../../backend/src/main/java/com/framebyframe/ai/AiClient.java). It sends text and image prompts to Gemini's `generateContent` endpoint over HTTPS, using a key read from the Java process environment. Text requests default to `gemini-3.1-flash-lite`. Image requests default to `gemini-3.1-flash-image` and return PNG bytes after decoding a PNG or JPEG response. The client uses connect and read timeouts, checks provider status and returns controlled errors for unusable output. [Gemini API reference](https://ai.google.dev/api/generate-content) · [Gemini models](https://ai.google.dev/gemini-api/docs/models)
+
+A controlled Java 25 check verified prompt encoding, provider request settings, multipart text, PNG and JPEG decoding, and failures for timeouts, unsuccessful status and unusable output. A temporary localhost handler verified that `AIServiceException` produces HTTP 502 without the fixture credential or provider body. Live provider calls remain pending because `GEMINI_API_KEY` was unavailable in the verification environment.
+
 **Illustrative scene input:** “At dusk in the study, a student unfolds a letter under a desk lamp. Her thumb covers the signature.” The following outputs are examples written for the report. A real provider response and its rendered frame are pending.
 
 | Stage | Input and illustrative output | Use in the application |
