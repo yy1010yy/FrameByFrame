@@ -34,22 +34,22 @@
         <mxCell id="imageEntry" value="&lt;b&gt;generateImage(prompt)&lt;/b&gt;&lt;br/&gt;Returns PNG bytes." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=14;fontColor=#172B43;fillColor=#DFECFF;strokeColor=#2455A5;" vertex="1" parent="1">
           <mxGeometry x="410" y="505" width="265" height="65" as="geometry" />
         </mxCell>
-        <mxCell id="construct" value="&lt;b&gt;AiClient()&lt;/b&gt;&lt;br/&gt;Reads GEMINI_API_KEY and initializes both models." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=14;fontColor=#172B43;fillColor=#F2F3F6;strokeColor=#5B718A;" vertex="1" parent="1">
+        <mxCell id="construct" value="&lt;b&gt;AiClient()&lt;/b&gt;&lt;br/&gt;Reads ILMU_API_KEY and GEMINI_API_KEY." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=14;fontColor=#172B43;fillColor=#F2F3F6;strokeColor=#5B718A;" vertex="1" parent="1">
           <mxGeometry x="410" y="710" width="265" height="65" as="geometry" />
         </mxCell>
-        <mxCell id="modelEnv" value="&lt;b&gt;modelFromEnvironment(name, defaultModel)&lt;/b&gt;&lt;br/&gt;Resolves GEMINI_TEXT_MODEL and GEMINI_IMAGE_MODEL." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=14;fontColor=#172B43;fillColor=#F2F3F6;strokeColor=#5B718A;" vertex="1" parent="1">
+        <mxCell id="modelEnv" value="&lt;b&gt;modelFromEnvironment(name, defaultModel)&lt;/b&gt;&lt;br/&gt;Resolves ILMU_TEXT_MODEL and GEMINI_IMAGE_MODEL." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=14;fontColor=#172B43;fillColor=#F2F3F6;strokeColor=#5B718A;" vertex="1" parent="1">
           <mxGeometry x="730" y="710" width="265" height="65" as="geometry" />
         </mxCell>
         <mxCell id="generate" value="&lt;b&gt;generate(prompt, model, imageRequested)&lt;/b&gt;&lt;br/&gt;Validates inputs, then sends the request and parses the reply." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=14;fontColor=#172B43;fillColor=#EEF5FF;strokeColor=#2455A5;" vertex="1" parent="1">
           <mxGeometry x="730" y="365" width="265" height="65" as="geometry" />
         </mxCell>
-        <mxCell id="post" value="&lt;b&gt;post(model, prompt, imageRequested, operation)&lt;/b&gt;&lt;br/&gt;Builds the URL from MODEL_URL and reads the HTTPS reply." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=14;fontColor=#172B43;fillColor=#EEF5FF;strokeColor=#2455A5;" vertex="1" parent="1">
+        <mxCell id="post" value="&lt;b&gt;post(model, apiKey, prompt, imageRequested, operation)&lt;/b&gt;&lt;br/&gt;Sends HTTPS JSON with the provider credential." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=14;fontColor=#172B43;fillColor=#EEF5FF;strokeColor=#2455A5;" vertex="1" parent="1">
           <mxGeometry x="1050" y="184" width="265" height="65" as="geometry" />
         </mxCell>
         <mxCell id="encode" value="&lt;b&gt;encodeRequest(prompt, imageRequested)&lt;/b&gt;&lt;br/&gt;Builds Gemini JSON. Adds IMAGE modality for image calls." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=14;fontColor=#172B43;fillColor=#FFFFFF;strokeColor=#5B718A;" vertex="1" parent="1">
           <mxGeometry x="1390" y="132" width="265" height="65" as="geometry" />
         </mxCell>
-        <mxCell id="provider" value="&lt;b&gt;Gemini generateContent endpoint&lt;/b&gt;&lt;br/&gt;Receives the HTTPS POST at /v1beta/models/{model}:generateContent." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=14;fontColor=#172B43;fillColor=#FFF5DF;strokeColor=#93620C;" vertex="1" parent="1">
+        <mxCell id="provider" value="&lt;b&gt;GenerateContent endpoints&lt;/b&gt;&lt;br/&gt;ILMU handles text and Google&apos;s Gemini handles images." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=14;fontColor=#172B43;fillColor=#FFF5DF;strokeColor=#93620C;" vertex="1" parent="1">
           <mxGeometry x="1390" y="16" width="265" height="65" as="geometry" />
         </mxCell>
         <mxCell id="response" value="&lt;b&gt;readResponse(response, imageRequested)&lt;/b&gt;&lt;br/&gt;Reads candidates and selects the first usable one." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=14;fontColor=#172B43;fillColor=#EEF5FF;strokeColor=#2455A5;" vertex="1" parent="1">

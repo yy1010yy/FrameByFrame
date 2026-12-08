@@ -208,7 +208,9 @@ For example, the request body for `PATCH /api/shots/H1` can be `{"frameDescripti
 
 ## 5. Generation, review and recovery
 
-Configure `GEMINI_API_KEY` in the Java process environment. The optional `GEMINI_TEXT_MODEL` and `GEMINI_IMAGE_MODEL` variables select model IDs for the same Gemini HTTPS endpoint. The defaults are `gemini-3.1-flash-lite` and `gemini-3.1-flash-image`. The client sends the credential in the provider request header. [Gemini API reference](https://ai.google.dev/api/generate-content) · [Gemini models](https://ai.google.dev/gemini-api/docs/models)
+Set `ILMU_API_KEY` in the Java process environment for text generation. `ILMU_TEXT_MODEL` optionally overrides the default `ilmu-mini-v3.3`. Text requests use ILMU's Gemini-compatible endpoint with bearer authentication. [ILMU API keys](https://docs.ilmu.ai/docs/admin/api-keys) · [ILMU Gemini compatibility](https://docs.ilmu.ai/docs/getting-started/sdks)
+
+Set `GEMINI_API_KEY` for image generation. `GEMINI_IMAGE_MODEL` optionally overrides the default `gemini-3.1-flash-image`. Image requests go to Google's Gemini endpoint. [Gemini API reference](https://ai.google.dev/api/generate-content)
 
 | Stage | Java input and processing | Saved result and creator decision |
 |---|---|---|

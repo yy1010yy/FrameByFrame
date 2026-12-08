@@ -12,10 +12,10 @@ flowchart LR
     subgraph aiClient["AiClient · implemented"]
         textEntry["generateText(prompt) — Returns generated text."]
         imageEntry["generateImage(prompt) — Returns PNG bytes."]
-        construct["AiClient() — Reads GEMINI_API_KEY and initializes both models."]
-        modelEnv["modelFromEnvironment(name, defaultModel) — Resolves GEMINI_TEXT_MODEL and GEMINI_IMAGE_MODEL."]
+        construct["AiClient() — Reads ILMU_API_KEY and GEMINI_API_KEY."]
+        modelEnv["modelFromEnvironment(name, defaultModel) — Resolves ILMU_TEXT_MODEL and GEMINI_IMAGE_MODEL."]
         generate["generate(prompt, model, imageRequested) — Validates inputs, then sends the request and parses the reply."]
-        post["post(model, prompt, imageRequested, operation) — Builds the URL from MODEL_URL and reads the HTTPS reply."]
+        post["post(model, apiKey, prompt, imageRequested, operation) — Sends HTTPS JSON with the provider credential."]
         encode["encodeRequest(prompt, imageRequested) — Builds Gemini JSON. Adds IMAGE modality for image calls."]
         response["readResponse(response, imageRequested) — Reads candidates and selects the first usable one."]
         candidate["readCandidate(json) — Reads the finish reason and content."]
@@ -25,7 +25,7 @@ flowchart LR
         usable["Candidate.isUsable(imageRequested) — Checks the finish reason and the requested type of content."]
         decode["decodePng(image) — Validates and converts the image to PNG."]
     end
-    provider["Gemini generateContent endpoint — Receives the HTTPS POST at /v1beta/models/{model}:generateContent."]
+    provider["GenerateContent endpoints — ILMU handles text and Google's Gemini handles images."]
 
     breakdown -.-> textEntry
     context -.-> textEntry
