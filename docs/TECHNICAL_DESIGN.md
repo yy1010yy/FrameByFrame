@@ -210,14 +210,24 @@ For example, the request body for `PATCH /api/shots/H1` can be `{"frameDescripti
 
 Set `ILMU_API_KEY` in the Java process environment for text generation. `ILMU_TEXT_MODEL` optionally overrides the default `ilmu-mini-v3.3`. Text requests use ILMU's Gemini-compatible endpoint with bearer authentication. [ILMU API keys](https://docs.ilmu.ai/docs/admin/api-keys) · [ILMU Gemini compatibility](https://docs.ilmu.ai/docs/getting-started/sdks)
 
-Set `GEMINI_API_KEY` for image generation. `GEMINI_IMAGE_MODEL` optionally overrides the default `gemini-3.1-flash-image`. Image requests go to Google's Gemini endpoint. [Gemini API reference](https://ai.google.dev/api/generate-content)
+For images, open Workers AI in the Cloudflare dashboard, choose **Use REST API**, create a Workers AI API token, and copy the Account ID. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in the Java process environment. The client calls `@cf/black-forest-labs/flux-1-schnell` on the Workers AI REST API. [Cloudflare setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/) · [FLUX.1 Schnell model](https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/)
+
+Store local values in the Git-ignored root `.env` using `.env.example` as a template. Java reads the process environment at startup. In IntelliJ, set the variables under **Run → Edit Configurations → Environment variables** before restarting. From PowerShell at the project root, run the following and start Java in the same terminal.
+
+```powershell
+foreach ($line in (Get-Content -LiteralPath .env)) {
+    if ($line -match '^\s*(ILMU_API_KEY|ILMU_TEXT_MODEL|CLOUDFLARE_ACCOUNT_ID|CLOUDFLARE_API_TOKEN)\s*=(.*)$') {
+        [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2].Trim().Trim('"').Trim("'"))
+    }
+}
+```
 
 | Stage | Java input and processing | Saved result and creator decision |
 |---|---|---|
 | Shot breakdown | Read the saved scene narrative, setting and optional dialogue. Ask for approximately 3–5 shots. Parse the full response and check every action and camera field before assigning IDs and sequential numbers. | Save the suggestions together, then display them for editing or deletion. If shots already exist, return a conflict so a repeated request cannot overwrite reviewed work. |
 | Shared visual context | Read the selected scene and its reviewed shots. Establish recurring character features, wardrobe, environment, lighting, mood and illustration style. | Save one non-empty `visualContext` on the scene. Reuse it for the subsequent stages. An ordinary resume uses the saved context. |
 | Frame descriptions | For each requested shot, combine its current camera choices and action with scene details and the saved context. Request one concrete description of positions, expressions, composition and background. | Save the description on that shot. Show each result for review. When continuing an interrupted batch, request only missing descriptions to preserve edits. |
-| Storyboard images | Combine the shared context, latest saved shot choices and reviewed frame description. For Nano Banana, the proposed Java integration decodes the returned image data, validates it and writes a PNG, converting the decoded image to PNG if needed. | Store the local path on the selected shot and return its image URL. Regeneration uses the same operation. Shared context encourages continuity, but independently generated frames can still differ. |
+| Storyboard images | Combine the saved shared context, camera choices and reviewed frame description in a single prompt. FLUX.1 Schnell accepts up to 2,048 characters. Java rejects a longer combined prompt with HTTP 400 and validates and converts the Base64 image response to PNG. | Store the local path on the selected shot and return its image URL. Regeneration uses the same operation. Shared context encourages continuity, but independently generated frames can still differ. |
 
 Each review ends with an explicit creator action. Saving an edit leaves the current illustration available until the creator requests a new one. The GUI can iterate over selected shots for descriptions or images, showing each result independently. Java requires saved scene text for a breakdown, at least one shot for context, saved context for a description, and both context and a nonblank frame description for an image. A failed shot can be retried without submitting the rest of the scene again.
 
@@ -230,7 +240,7 @@ Java defaults the data directory to `.framebyframe` in the user's home directory
 | Path | Contents and lifetime |
 |---|---|
 | `storyboard.txt` | One JSON object per line. The `type` tag selects `project`, `scene` or `shot`. Persist the fields in section 2. JSON escaping preserves quotes and line breaks in dialogue and descriptions. |
-| `images/<shotId>-<generationId>.png` | A local PNG written at generation time. The shot holds its relative path. A fresh generation ID lets the previous illustration remain readable while its replacement is being saved. |
+| `images/frame-<unique suffix>.png` | A local PNG written at generation time. The shot holds its relative path. A fresh file lets the previous illustration remain readable while its replacement is being saved. |
 | `exports/<sceneId>-<exportId>.txt` | A human-readable report written on explicit export. Include project and scene details, ordered shots, camera choices, frame descriptions and each available image location relative to the report, such as `../images/H1-G1.png`. Mark a missing illustration as pending. |
 
 **Example snapshot.** IDs are shortened for readability. These three lines represent a project, a scene and one illustrated shot.

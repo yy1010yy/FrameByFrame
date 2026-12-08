@@ -22,10 +22,12 @@ import java.net.URL;
 import java.util.Base64;
 
 public final class AiClient {
-    private static final String GEMINI_MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
+    public static final int MAX_IMAGE_PROMPT = 2048;
+
+    private static final String CLOUDFLARE_ACCOUNTS_URL = "https://api.cloudflare.com/client/v4/accounts/";
     private static final String ILMU_MODEL_URL = "https://api.ilmu.ai/gemini/v1beta/models/";
     private static final String TEXT_MODEL = "ilmu-mini-v3.3";
-    private static final String IMAGE_MODEL = "gemini-3.1-flash-image";
+    private static final String IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
     private static final int CONNECT_TIMEOUT_MS = 10_000;
     private static final int READ_TIMEOUT_MS = 120_000;
     private static final int MAX_TEXT_RESPONSE = 2 * 1024 * 1024;
@@ -34,37 +36,57 @@ public final class AiClient {
     private static final JsonFactory JSON = new JsonFactory();
 
     private final String textApiKey;
-    private final String imageApiKey;
+    private final String imageApiToken;
+    private final String imageAccountId;
     private final String textModel;
-    private final String imageModel;
     private final ConnectionFactory connections;
 
     public AiClient() {
-        this(System.getenv("ILMU_API_KEY"), System.getenv("GEMINI_API_KEY"),
+        this(System.getenv("ILMU_API_KEY"), System.getenv("CLOUDFLARE_API_TOKEN"),
+                System.getenv("CLOUDFLARE_ACCOUNT_ID"),
                 modelFromEnvironment("ILMU_TEXT_MODEL", TEXT_MODEL),
-                modelFromEnvironment("GEMINI_IMAGE_MODEL", IMAGE_MODEL),
                 url -> (HttpURLConnection) url.openConnection());
     }
 
-    AiClient(String textApiKey, String imageApiKey, String textModel, String imageModel,
+    AiClient(String textApiKey, String imageApiToken, String imageAccountId, String textModel,
              ConnectionFactory connections) {
         this.textApiKey = textApiKey;
-        this.imageApiKey = imageApiKey;
+        this.imageApiToken = imageApiToken;
+        this.imageAccountId = imageAccountId;
         this.textModel = textModel;
-        this.imageModel = imageModel;
         this.connections = connections;
     }
 
     public String generateText(String prompt) throws AIServiceException {
-        return generate(prompt, textModel, false).text();
+        if (textModel == null || !textModel.matches("[a-zA-Z0-9][a-zA-Z0-9_.-]*")) {
+            throw new AIServiceException("AI text generation has an invalid provider model configuration.", null);
+        }
+        byte[] response = generate(prompt, ILMU_MODEL_URL + textModel + ":generateContent", textApiKey, false);
+        try {
+            String text = readTextResponse(response);
+            if (text != null) {
+                return text;
+            }
+        } catch (IOException unusable) {
+            // Parser diagnostics can include excerpts of the provider response.
+        }
+        throw new AIServiceException("AI text generation returned an unusable response.", null);
     }
 
     public byte[] generateImage(String prompt) throws AIServiceException {
-        InlineImage image = generate(prompt, imageModel, true).image();
+        if (imageAccountId == null || !imageAccountId.matches("[a-fA-F0-9]{32}")) {
+            throw new AIServiceException("AI image generation requires a valid Cloudflare account ID.", null);
+        }
+        if (prompt != null && prompt.codePointCount(0, prompt.length()) > MAX_IMAGE_PROMPT) {
+            throw new AIServiceException("AI image generation prompts must be at most "
+                    + MAX_IMAGE_PROMPT + " characters.", null);
+        }
+        String url = CLOUDFLARE_ACCOUNTS_URL + imageAccountId + "/ai/run/" + IMAGE_MODEL;
+        byte[] response = generate(prompt, url, imageApiToken, true);
         try {
-            return decodePng(image);
-        } catch (IOException | IllegalArgumentException failure) {
-            throw new AIServiceException("AI image generation returned invalid image data.", failure);
+            return decodePng(readImageResponse(response));
+        } catch (IOException | IllegalArgumentException unusable) {
+            throw new AIServiceException("AI image generation returned invalid image data.", null);
         }
     }
 
@@ -73,43 +95,29 @@ public final class AiClient {
         return model == null || model.isBlank() ? defaultModel : model.strip();
     }
 
-    private Candidate generate(String prompt, String model, boolean imageRequested) throws AIServiceException {
+    private byte[] generate(String prompt, String url, String apiKey, boolean imageRequested)
+            throws AIServiceException {
         String operation = imageRequested ? "AI image generation" : "AI text generation";
-        String apiKey = imageRequested ? imageApiKey : textApiKey;
         if (apiKey == null || apiKey.isBlank()) {
             throw new AIServiceException(operation + " is unavailable because the provider key is missing.", null);
-        }
-        if (model == null || !model.matches("[a-zA-Z0-9][a-zA-Z0-9_.-]*")) {
-            throw new AIServiceException(operation + " has an invalid provider model configuration.", null);
         }
         if (prompt == null || prompt.isBlank()) {
             throw new AIServiceException(operation + " requires a prompt.", null);
         }
 
-        byte[] response;
         try {
-            response = post(model, apiKey, prompt, imageRequested, operation);
+            return post(url, apiKey, prompt, imageRequested, operation);
         } catch (SocketTimeoutException timeout) {
             throw new AIServiceException(operation + " timed out.", timeout);
         } catch (IOException | IllegalArgumentException failure) {
             throw new AIServiceException(operation + " could not reach the provider.", failure);
         }
-        try {
-            Candidate result = readResponse(response, imageRequested);
-            if (result != null) {
-                return result;
-            }
-        } catch (IOException unusable) {
-            // Parser diagnostics can include excerpts of the provider response.
-        }
-        throw new AIServiceException(operation + " returned an unusable response.", null);
     }
 
-    private byte[] post(String model, String apiKey, String prompt, boolean imageRequested, String operation)
+    private byte[] post(String providerUrl, String apiKey, String prompt, boolean imageRequested, String operation)
             throws IOException, AIServiceException {
         byte[] request = encodeRequest(prompt, imageRequested);
-        String modelUrl = imageRequested ? GEMINI_MODEL_URL : ILMU_MODEL_URL;
-        URL url = URI.create(modelUrl + model + ":generateContent").toURL();
+        URL url = URI.create(providerUrl).toURL();
         HttpURLConnection connection = connections.open(url);
         try {
             connection.setRequestMethod("POST");
@@ -117,11 +125,7 @@ public final class AiClient {
             connection.setReadTimeout(READ_TIMEOUT_MS);
             connection.setInstanceFollowRedirects(false);
             connection.setDoOutput(true);
-            if (imageRequested) {
-                connection.setRequestProperty("x-goog-api-key", apiKey);
-            } else {
-                connection.setRequestProperty("Authorization", "Bearer " + apiKey);
-            }
+            connection.setRequestProperty("Authorization", "Bearer " + apiKey);
             connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
             connection.setRequestProperty("Accept", "application/json");
             connection.setFixedLengthStreamingMode(request.length);
@@ -149,31 +153,28 @@ public final class AiClient {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         try (var json = JSON.createGenerator(output)) {
             json.writeStartObject();
-            json.writeArrayFieldStart("contents");
-            json.writeStartObject();
-            json.writeArrayFieldStart("parts");
-            json.writeStartObject();
-            json.writeStringField("text", prompt);
-            json.writeEndObject();
-            json.writeEndArray();
-            json.writeEndObject();
-            json.writeEndArray();
             if (imageRequested) {
-                json.writeObjectFieldStart("generationConfig");
-                json.writeArrayFieldStart("responseModalities");
-                json.writeString("IMAGE");
+                json.writeStringField("prompt", prompt);
+            } else {
+                json.writeArrayFieldStart("contents");
+                json.writeStartObject();
+                json.writeArrayFieldStart("parts");
+                json.writeStartObject();
+                json.writeStringField("text", prompt);
+                json.writeEndObject();
                 json.writeEndArray();
                 json.writeEndObject();
+                json.writeEndArray();
             }
             json.writeEndObject();
         }
         return output.toByteArray();
     }
 
-    private static Candidate readResponse(byte[] response, boolean imageRequested) throws IOException {
+    private static String readTextResponse(byte[] response) throws IOException {
         try (JsonParser json = JSON.createParser(response)) {
             requireToken(json.nextToken(), JsonToken.START_OBJECT);
-            Candidate result = null;
+            String result = null;
             while (json.nextToken() == JsonToken.FIELD_NAME) {
                 String field = json.currentName();
                 json.nextToken();
@@ -181,8 +182,8 @@ public final class AiClient {
                     requireToken(json.currentToken(), JsonToken.START_ARRAY);
                     while (json.nextToken() == JsonToken.START_OBJECT) {
                         Candidate candidate = readCandidate(json);
-                        if (result == null && candidate.isUsable(imageRequested)) {
-                            result = candidate;
+                        if (result == null && candidate.isUsable()) {
+                            result = candidate.text();
                         }
                     }
                     requireToken(json.currentToken(), JsonToken.END_ARRAY);
@@ -199,7 +200,6 @@ public final class AiClient {
     private static Candidate readCandidate(JsonParser json) throws IOException {
         String finishReason = null;
         StringBuilder text = new StringBuilder();
-        InlineImage image = null;
         while (json.nextToken() == JsonToken.FIELD_NAME) {
             String field = json.currentName();
             json.nextToken();
@@ -207,18 +207,17 @@ public final class AiClient {
                 requireToken(json.currentToken(), JsonToken.VALUE_STRING);
                 finishReason = json.getText();
             } else if ("content".equals(field)) {
-                image = readContent(json, text);
+                readContent(json, text);
             } else {
                 json.skipChildren();
             }
         }
         requireToken(json.currentToken(), JsonToken.END_OBJECT);
-        return new Candidate(finishReason, text.toString(), image);
+        return new Candidate(finishReason, text.toString());
     }
 
-    private static InlineImage readContent(JsonParser json, StringBuilder text) throws IOException {
+    private static void readContent(JsonParser json, StringBuilder text) throws IOException {
         requireToken(json.currentToken(), JsonToken.START_OBJECT);
-        InlineImage image = null;
         while (json.nextToken() == JsonToken.FIELD_NAME) {
             String field = json.currentName();
             json.nextToken();
@@ -226,13 +225,8 @@ public final class AiClient {
                 requireToken(json.currentToken(), JsonToken.START_ARRAY);
                 while (json.nextToken() == JsonToken.START_OBJECT) {
                     Part part = readPart(json);
-                    if (!part.thought()) {
-                        if (part.text() != null) {
-                            text.append(part.text());
-                        }
-                        if (image == null && part.image() != null) {
-                            image = part.image();
-                        }
+                    if (!part.thought() && part.text() != null) {
+                        text.append(part.text());
                     }
                 }
                 requireToken(json.currentToken(), JsonToken.END_ARRAY);
@@ -241,12 +235,10 @@ public final class AiClient {
             }
         }
         requireToken(json.currentToken(), JsonToken.END_OBJECT);
-        return image;
     }
 
     private static Part readPart(JsonParser json) throws IOException {
         String text = null;
-        InlineImage image = null;
         boolean thought = false;
         while (json.nextToken() == JsonToken.FIELD_NAME) {
             String field = json.currentName();
@@ -256,36 +248,52 @@ public final class AiClient {
                     requireToken(json.currentToken(), JsonToken.VALUE_STRING);
                     text = json.getText();
                 }
-                case "inlineData" -> image = readInlineImage(json);
                 case "thought" -> thought = json.getBooleanValue();
                 default -> json.skipChildren();
             }
         }
         requireToken(json.currentToken(), JsonToken.END_OBJECT);
-        return new Part(text, image, thought);
+        return new Part(text, thought);
     }
 
-    private static InlineImage readInlineImage(JsonParser json) throws IOException {
+    private static String readImageResponse(byte[] response) throws IOException {
+        try (JsonParser json = JSON.createParser(response)) {
+            requireToken(json.nextToken(), JsonToken.START_OBJECT);
+            boolean success = false;
+            String image = null;
+            while (json.nextToken() == JsonToken.FIELD_NAME) {
+                String field = json.currentName();
+                json.nextToken();
+                switch (field) {
+                    case "success" -> success = json.getBooleanValue();
+                    case "result" -> image = readImageResult(json);
+                    default -> json.skipChildren();
+                }
+            }
+            requireToken(json.currentToken(), JsonToken.END_OBJECT);
+            requireToken(json.nextToken(), null);
+            if (!success || image == null || image.isBlank()) {
+                throw new IOException("Cloudflare image result is missing.");
+            }
+            return image;
+        }
+    }
+
+    private static String readImageResult(JsonParser json) throws IOException {
         requireToken(json.currentToken(), JsonToken.START_OBJECT);
-        String mimeType = null;
-        String data = null;
+        String image = null;
         while (json.nextToken() == JsonToken.FIELD_NAME) {
             String field = json.currentName();
             json.nextToken();
-            switch (field) {
-                case "mimeType" -> {
-                    requireToken(json.currentToken(), JsonToken.VALUE_STRING);
-                    mimeType = json.getText();
-                }
-                case "data" -> {
-                    requireToken(json.currentToken(), JsonToken.VALUE_STRING);
-                    data = json.getText();
-                }
-                default -> json.skipChildren();
+            if ("image".equals(field)) {
+                requireToken(json.currentToken(), JsonToken.VALUE_STRING);
+                image = json.getText();
+            } else {
+                json.skipChildren();
             }
         }
         requireToken(json.currentToken(), JsonToken.END_OBJECT);
-        return new InlineImage(mimeType, data);
+        return image;
     }
 
     private static void requireToken(JsonToken actual, JsonToken expected) throws IOException {
@@ -294,13 +302,8 @@ public final class AiClient {
         }
     }
 
-    private static byte[] decodePng(InlineImage image) throws IOException {
-        String expectedFormat = switch (image.mimeType()) {
-            case "image/png" -> "png";
-            case "image/jpeg" -> "jpeg";
-            case null, default -> throw new IOException("Unsupported image type.");
-        };
-        byte[] bytes = Base64.getDecoder().decode(image.data());
+    private static byte[] decodePng(String image) throws IOException {
+        byte[] bytes = Base64.getDecoder().decode(image);
         try (var input = new MemoryCacheImageInputStream(new ByteArrayInputStream(bytes))) {
             var readers = ImageIO.getImageReaders(input);
             if (!readers.hasNext()) {
@@ -309,7 +312,8 @@ public final class AiClient {
             ImageReader reader = readers.next();
             try {
                 reader.setInput(input);
-                if (!expectedFormat.equalsIgnoreCase(reader.getFormatName())
+                String format = reader.getFormatName();
+                if ((!format.equalsIgnoreCase("png") && !format.equalsIgnoreCase("jpeg"))
                         || (long) reader.getWidth(0) * reader.getHeight(0) > MAX_IMAGE_PIXELS) {
                     throw new IOException("Image format or dimensions are invalid.");
                 }
@@ -332,18 +336,12 @@ public final class AiClient {
         HttpURLConnection open(URL url) throws IOException;
     }
 
-    private record Candidate(String finishReason, String text, InlineImage image) {
-        boolean isUsable(boolean imageRequested) {
-            if (finishReason != null && !"STOP".equals(finishReason)) {
-                return false;
-            }
-            return imageRequested ? image != null && image.data() != null && !image.data().isBlank() : !text.isBlank();
+    private record Candidate(String finishReason, String text) {
+        boolean isUsable() {
+            return (finishReason == null || "STOP".equals(finishReason)) && !text.isBlank();
         }
     }
 
-    private record Part(String text, InlineImage image, boolean thought) {
-    }
-
-    private record InlineImage(String mimeType, String data) {
+    private record Part(String text, boolean thought) {
     }
 }

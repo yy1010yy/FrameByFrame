@@ -44,8 +44,12 @@ See the companion notes for [Main](../Main.java.md), [ApiHandler](ApiHandler.jav
 | `GET /scenes/{id}/shots` | Calls `listShots(sceneId)` and returns `200` with shots in story order. An existing scene with no shots returns `[]`. A missing scene gives `404`. |
 | `PATCH /shots/{id}` | Reads the supplied shot fields, calls `storyboard.updateShot`, and returns `200` with the saved shot. A missing shot gives `404`. |
 | `DELETE /shots/{id}` | Calls `storyboard.deleteShot` and returns an empty `204` after the removal and numbering changes are saved together. A missing shot gives `404`. |
+| `POST /shots/{id}/image` | Calls `storyboard.generateImage(id)` with the saved inputs and returns the updated shot and `imageUrl` after saving. Missing prerequisites give `409`, an overlength prompt gives `400` and an AI failure gives `502`. |
+| `GET /shots/{id}/image` | Calls `storyboard.readImage(id)` and serves the stored PNG with caching disabled. A missing shot or image gives `404`. |
 
 ## Helper methods and request data
+
+**`dispatchShotImage(method, id)`** handles the exact `/image` suffix after a shot ID. POST generates or regenerates from saved inputs and takes no request body. GET reads the current image and returns an `ApiResponse.png`. Other methods throw `RecordNotFoundException`.
 
 **`listProjects()`** calls `storyboard.listProjects()` to get a `FilmProject[]` in storage order. It captures the array in an `ApiResponse.json` body function. When the response is sent, that function opens a JSON array, calls `writeProject` for each element, and closes the array. An empty store produces `[]`.
 

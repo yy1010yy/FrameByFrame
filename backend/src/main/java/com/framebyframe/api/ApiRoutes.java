@@ -3,6 +3,7 @@ package com.framebyframe.api;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
+import com.framebyframe.exception.AIServiceException;
 import com.framebyframe.exception.DataPersistenceException;
 import com.framebyframe.exception.InvalidInputException;
 import com.framebyframe.exception.InvalidStoryboardException;
@@ -26,6 +27,7 @@ public final class ApiRoutes implements ApiHandler.Dispatcher {
     private static final String SCENE_PATH_PREFIX = SCENES_PATH + "/";
     private static final String SHOTS_PATH = "/shots";
     private static final String SHOT_PATH_PREFIX = SHOTS_PATH + "/";
+    private static final String IMAGE_PATH = "/image";
 
     private final StoryboardService storyboard;
 
@@ -36,7 +38,7 @@ public final class ApiRoutes implements ApiHandler.Dispatcher {
     @Override
     public ApiResponse dispatch(String method, String path, InputStream body)
             throws IOException, InvalidInputException, InvalidStoryboardException, RecordNotFoundException,
-            DataPersistenceException {
+            DataPersistenceException, AIServiceException {
         if ("GET".equals(method) && "/health".equals(path)) {
             return ApiResponse.json(200, json -> {
                 json.writeStartObject();
@@ -83,12 +85,30 @@ public final class ApiRoutes implements ApiHandler.Dispatcher {
                 return dispatchScene(method, id, body);
             }
         }
-        if (path.startsWith(SHOT_PATH_PREFIX) && path.length() > SHOT_PATH_PREFIX.length()
-                && path.indexOf('/', SHOT_PATH_PREFIX.length()) < 0) {
-            String id = URI.create(path).getPath().substring(SHOT_PATH_PREFIX.length());
-            return dispatchShot(method, id, body);
+        if (path.startsWith(SHOT_PATH_PREFIX) && path.length() > SHOT_PATH_PREFIX.length()) {
+            int childStart = path.indexOf('/', SHOT_PATH_PREFIX.length());
+            if (childStart > SHOT_PATH_PREFIX.length() && path.substring(childStart).equals(IMAGE_PATH)) {
+                String id = URI.create(path.substring(0, childStart)).getPath().substring(SHOT_PATH_PREFIX.length());
+                return dispatchShotImage(method, id);
+            }
+            if (childStart < 0) {
+                String id = URI.create(path).getPath().substring(SHOT_PATH_PREFIX.length());
+                return dispatchShot(method, id, body);
+            }
         }
         throw new RecordNotFoundException("API route not found.");
+    }
+
+    private ApiResponse dispatchShotImage(String method, String id) throws DataPersistenceException,
+            RecordNotFoundException, InvalidInputException, InvalidStoryboardException, AIServiceException {
+        return switch (method) {
+            case "GET" -> ApiResponse.png(storyboard.readImage(id));
+            case "POST" -> {
+                Shot shot = storyboard.generateImage(id);
+                yield ApiResponse.json(200, json -> writeShot(json, shot));
+            }
+            default -> throw new RecordNotFoundException("API route not found.");
+        };
     }
 
     private ApiResponse dispatchProject(String method, String id, InputStream body)
@@ -306,7 +326,7 @@ public final class ApiRoutes implements ApiHandler.Dispatcher {
         String imageUrl = null;
         if (shot.imagePath != null && !shot.imagePath.isEmpty()) {
             String encodedId = URLEncoder.encode(shot.id, StandardCharsets.UTF_8).replace("+", "%20");
-            imageUrl = "/api" + SHOT_PATH_PREFIX + encodedId + "/image";
+            imageUrl = "/api" + SHOT_PATH_PREFIX + encodedId + IMAGE_PATH;
         }
         json.writeStringField("imageUrl", imageUrl);
         json.writeEndObject();

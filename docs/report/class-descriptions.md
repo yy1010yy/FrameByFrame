@@ -1,6 +1,6 @@
 # FrameByFrame | Java class descriptions
 
-**BE-07 checkpoint.** The HTTP scaffold, models, in-memory storage, snapshot persistence, project management, scene management, shot review routes and Gemini client are implemented. Storyboard generation routes, PNG storage and report export are planned. The [class diagram](class-diagram.mmd) includes planned members, and the [technical design](../TECHNICAL_DESIGN.md) defines their contracts.
+The HTTP scaffold, models, snapshot persistence, project management, scene management and shot review routes are implemented. The image routes can generate and serve PNGs for shots with saved visual context and frame descriptions. Shot breakdown, context and description generation, and report export are planned. The [class diagram](class-diagram.mmd) includes planned members, and the [technical design](../TECHNICAL_DESIGN.md) defines their contracts.
 
 | Class Name | Type | Purpose / Responsibility |
 |---|---|---|
@@ -16,7 +16,7 @@
 | `JsonRequests` | Request reader | Uses Jackson Core to read one JSON object into a route-defined type. It rejects malformed JSON, duplicate fields and trailing values. |
 | `StoryboardService` | Application service | Loads the snapshot once and retains any load error. Reads committed records and validates edits. Project and scene deletion remove descendant records. Shot deletion renumbers later shots in the same scene. Its synchronized `mutate` method saves each change before publishing it. |
 | `StoryboardData` | In-memory record storage | Owns `FilmProject[] projects`, `Scene[] scenes` and `Shot[] shots`, each with its own integer count. Appends reject duplicate IDs within a record type and grow the relevant array when full. Lookup, replacement and removal locate records by stable ID. Removal compacts the array and clears its last occupied slot. `scenesForProject` keeps storage order, and `shotsForScene` sorts the selected shots by `shotNumber`. Array reads return copies. |
-| `AiClient` | AI integration | Uses `HttpURLConnection` and separate keys from the Java environment. `generateText(prompt)` calls ILMU and returns final response text. `generateImage(prompt)` calls Gemini, validates the provider image and returns PNG bytes. Later stages supply storyboard prompts and persist results through the service. |
+| `AiClient` | AI integration | Uses `HttpURLConnection` and separate credentials from the Java environment. `generateText(prompt)` calls ILMU and returns final response text. `generateImage(prompt)` calls Cloudflare Workers AI's FLUX.1 Schnell, validates the Base64 image response and returns PNG bytes. |
 | `FileStore` | File persistence | Uses the configured data directory. `load` initialises an empty snapshot or rebuilds and validates the record arrays and counts. `save` validates the candidate and atomically replaces `storyboard.txt` after a complete write to a temporary sibling file. |
 | `SnapshotJson` | Snapshot codec | Uses Jackson Core to read a complete tagged record per line into typed storage and write one escaped UTF-8 JSON object per record. |
 | `InvalidInputException` | Custom exception | Signals malformed request data, a blank required field or an unsupported edit field. The handler detects malformed input itself or catches a validation failure from the service and returns HTTP 400. |
@@ -28,5 +28,5 @@
 ## Reading the relationships
 
 - **Ownership.** One project has zero or more scenes and one scene has zero or more shots. The arrows labelled `projectId` and `sceneId` express those logical relationships. `StoryboardData` holds the actual arrays. A lookup follows the stored parent ID.
-- **Image generation.** For a selected shot, `ApiHandler` calls `StoryboardService.generateImage(shotId)`. The service obtains the shot and its scene, asks `AiClient` for image bytes, calls `FileStore.writeImage`, then saves the new path on the shot. The GUI receives an image URL only after the save succeeds.
+- **Image generation.** For a selected shot, `ApiRoutes` calls `StoryboardService.generateImage(shotId)`. The service obtains the shot and its scene, asks `AiClient` for image bytes, calls `FileStore.writeImage`, then saves the new path on the shot. The route returns the image URL after the save succeeds.
 - **Polymorphism.** The BE-02 check called `entry.appendToReport(out)` for each element of a mixed `ReportEntry[]` and verified that each subclass wrote its own section. BE-11 will use the same dispatch in the scene export.

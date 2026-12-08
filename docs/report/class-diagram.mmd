@@ -64,8 +64,8 @@ classDiagram
         +FileStore(Path dataDirectory)
         +load() StoryboardData
         +save(StoryboardData candidate) void
-        +writeImage(String shotId, byte[] png) String
-        +readImage(String imagePath) byte[]
+        +writeImage(byte[] png) String
+        +readImage(String relativePath) byte[]
         +writeReport(String sceneId, String text) String
     }
     class StoryboardData {

@@ -9,10 +9,12 @@ import com.framebyframe.storyboard.StoryboardData;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.regex.Pattern;
 
+import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
 import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 
@@ -66,6 +68,50 @@ public final class FileStore {
         } catch (IOException | RecordNotFoundException failure) {
             throw new DataPersistenceException("Could not save " + snapshot + ".", failure, false);
         }
+    }
+
+    public String writeImage(byte[] png) throws DataPersistenceException {
+        Path image = null;
+        try {
+            Path directory = Files.createDirectories(dataDirectory.resolve("images"));
+            if (!Files.isDirectory(directory, NOFOLLOW_LINKS)) {
+                throw new IOException("Invalid image directory.");
+            }
+            image = Files.createTempFile(directory, "frame-", ".png");
+            Files.write(image, png);
+            return "images/" + image.getFileName();
+        } catch (IOException failure) {
+            if (image != null) {
+                try {
+                    Files.deleteIfExists(image);
+                } catch (IOException cleanupFailure) {
+                    failure.addSuppressed(cleanupFailure);
+                }
+            }
+            throw new DataPersistenceException("Could not write storyboard image.", failure, false);
+        }
+    }
+
+    public byte[] readImage(String relativePath) throws RecordNotFoundException, DataPersistenceException {
+        if (relativePath == null || !IMAGE_PATH.matcher(relativePath).matches()
+                || !Files.isDirectory(dataDirectory.resolve("images"), NOFOLLOW_LINKS)) {
+            throw new RecordNotFoundException("Shot image not found.");
+        }
+        try (var input = Files.newInputStream(dataDirectory.resolve(relativePath), NOFOLLOW_LINKS)) {
+            return input.readAllBytes();
+        } catch (NoSuchFileException missing) {
+            throw new RecordNotFoundException("Shot image not found.");
+        } catch (IOException failure) {
+            throw new DataPersistenceException("Could not read storyboard image.", failure, false);
+        }
+    }
+
+    public void discardImage(String relativePath) throws IOException {
+        if (!IMAGE_PATH.matcher(relativePath).matches()
+                || !Files.isDirectory(dataDirectory.resolve("images"), NOFOLLOW_LINKS)) {
+            throw new IOException("Invalid relative image path.");
+        }
+        Files.deleteIfExists(dataDirectory.resolve(relativePath));
     }
 
     private void writeSnapshot(StoryboardData data) throws IOException {
