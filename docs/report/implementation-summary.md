@@ -70,23 +70,17 @@ The GUI is implemented with **React, TypeScript and Vite** with HTML and CSS. `P
 
 Selecting **Open storyboard** passes both the scene ID and project ID from the scene list to `App`. The app adds them to the browser history, keeps the project view mounted while `StoryboardWorkspace` loads the selected scene and ordered shots, and returns to the same project and its scene list when the creator goes back. Direct `?sceneId=` links can also resume the existing workspace. `ShotCard` presents each saved shot’s number, action, camera fields, frame description and public image URL when present.
 
-The frontend production build and lint pass. Live verification against Java returned the same project-scene lists through the backend and Vite proxy: P1 returned an empty array, while P2 returned its saved scene S2. The ordered-shot route returned S2’s saved shot with its frame description and a null public image URL. A temporary scene created through Vite without dialogue came back with `dialogue: null`; GET returned it, PUT saved edited values, and DELETE returned 204 and left P1 empty. The temporary record was removed after verification.
+The frontend production build and lint pass. The FE-10 isolated browser walkthrough used the React screens and Vite proxy with a separate Java process and temporary data directory. It created two projects and scenes, generated a five-shot breakdown, edited a camera angle, generated shared context and two descriptions, and saved a revised description. The revised values were visible after navigating away and reopening the scene and after restarting Java. The isolated Vite server forwarded application requests to Java; the regular user services on ports 5173 and 8080 remained available.
 
-**The FE-04 and FE-05 browser walkthroughs and actual captures for Figs. 4.1–4.2 remain pending.** The browser-control host was unavailable, so scene selection and rendered workspace states could not be demonstrated in the GUI. The Java API and proxy contract are verified, but the task checkboxes remain open until the GUI acceptance steps are observed.
+The live browser run also exercised invalid input (400), a missing record (404), a missing prerequisite (409), and an export write failure followed by a successful retry. Export produced a UTF-8 report whose shot order, camera edit and revised text matched the UI. The current Cloudflare image request returned 401. The UI identified the affected shot and offered retry while retaining its description, but no PNG was created. Therefore successful image display, regeneration, image-backed export and the complete FE-10 walkthrough remain pending. Shot deletion was opened and canceled; live deletion and renumbering also remain unverified. Figures are reserved below; no application screenshots were saved as report evidence during this run.
 
-A planned image request illustrates both HTTP connections:
-
-1. React’s proposed `api.ts` sends `POST /api/shots/H1/image` to the Java backend. The shot ID is sufficient because Java already holds the saved description and context.
-2. Java’s `HttpServer` hands the request to `ApiHandler.handle(HttpExchange)`. The handler invokes the service. On the provider side, `AiClient` uses `HttpURLConnection` to send the HTTPS request and read the response. The provider key stays in Java.
-3. After Java saves the PNG and its shot reference, the handler returns the shot as JSON, including `"imageUrl":"/api/shots/H1/image"`. React requests that URL with `GET`. Java returns `image/png`, which the card displays.
-
-The [technical design](../TECHNICAL_DESIGN.md) contains the full route contract. The [user flow](../USER_FLOW.md) covers navigation and recovery. Figure 4.6 below reserves space for the browser-to-Java exchange.
+For the observed API flow, React’s typed `api.ts` sends `POST /api/shots/{shotId}/image` to Java. `ApiHandler` invokes the service, and `AiClient` makes the provider HTTPS request while keeping provider credentials in Java. On success Java stores the PNG and shot reference and returns a shot record with `imageUrl`; React then requests that URL and displays the returned PNG. In the current walkthrough, Cloudflare rejected the request before the successful PNG response could be observed. The [technical design](../TECHNICAL_DESIGN.md) contains the full route contract, and the [user flow](../USER_FLOW.md) covers navigation and recovery.
 
 ## 3.6 AI feature
 
 BE-07 implements [`AiClient`](../../backend/src/main/java/com/framebyframe/ai/AiClient.java). Text requests use ILMU's Gemini-compatible HTTPS endpoint and default to `ilmu-mini-v3.3`. Image requests go to Cloudflare Workers AI's FLUX.1 Schnell using the Cloudflare account ID and API token. The Java client checks the reply, decodes the Base64 image and returns PNG bytes. [ILMU Gemini compatibility](https://docs.ilmu.ai/docs/getting-started/sdks) · [FLUX.1 Schnell API](https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/)
 
-A live request through `AiClient.generateImage` converted the FLUX.1 Schnell response to a 1024 × 1024 PNG. A Java 25 loopback check with fixture provider responses verified the separate request formats and credentials, multipart ILMU text, image generation and regeneration, PNG retrieval after restart, missing-image handling and the prompt length limit. The check also verified that provider errors and snapshot-save errors preserved the previous image, and that a failed save removed the new uncommitted PNG.
+A previous live request through `AiClient.generateImage` converted the FLUX.1 Schnell response to a 1024 × 1024 PNG. In the latest FE-10 browser run, however, Cloudflare returned HTTP 401 for the configured token, so successful live image generation could not be repeated. A Java 25 loopback check with fixture provider responses verified the separate request formats and credentials, multipart ILMU text, image generation and regeneration, PNG retrieval after restart, missing-image handling and the prompt length limit. The check also verified that provider errors and snapshot-save errors preserved the previous image, and that a failed save removed the new uncommitted PNG.
 
 **Live backend check.** A synthetic study scene about a student unfolding a letter produced four saved ILMU shots, a shared visual context and a frame description. FLUX.1 Schnell generated an illustration. A new service instance loaded the saved shot and decoded its PNG at 1024 × 1024.
 
@@ -105,7 +99,7 @@ Shared context gives each request the same character and lighting cues. The crea
 
 ## 4. Screenshots of output
 
-**Awaiting the running application.** These figure numbers reserve positions in the final report. Insert actual captures with captions that identify the action and visible result. The same scene can be used throughout so the reader can follow one shot from text to image.
+The application workflow was observed in the browser, but captures were not saved as report evidence. These figure numbers remain reserved; add actual captures with captions that identify the action and visible result. The image and image-backed export figures require a successful Cloudflare image request. The same scene can be used throughout so the reader can follow one shot from text to image.
 
 | Figure | Planned capture and caption |
 |---|---|
@@ -114,9 +108,9 @@ Shared context gives each request the same character and lighting cues. The crea
 | 4.3 | **AI breakdown and shot review.** Suggested shot sequence beside the creator’s saved change to one camera choice. |
 | 4.4 | **Shared context and frame review.** Scene context with a generated description and its saved revision before illustration. |
 | 4.5 | **Storyboard editing and regeneration.** Ordered illustrated frames before and after regenerating one shot. Include a neighbour for comparison and show the sequence after deleting an unwanted shot. |
-| 4.6 | **GUI–Java connection.** Successful image POST with its JSON response, followed by the PNG GET and the displayed frame. |
-| 4.7 | **Text export and local assets.** The backend check opened the UTF-8 report and resolved the original PNG after regenerating its shot. See the [verified export excerpt](file-persistence.md#be-11-export-example). The GUI capture remains pending for FE-09. |
-| 4.8 | **Restart and reload.** Paired captures of the same edited scene, shot and image before stopping Java and after reopening the project. |
+| 4.6 | **GUI–Java connection.** Capture a successful image POST, its JSON response, the PNG GET and displayed frame. The current browser request returned 401, so this capture is pending. |
+| 4.7 | **Text export and local assets.** A live GUI export and independent report read matched the saved shot order, camera edit and revised description. Capture the report and resolve image references after image generation succeeds. The backend example is in [file-persistence.md](file-persistence.md#be-11-export-example). |
+| 4.8 | **Restart and reload.** The edited text and context were observed after restarting Java and reopening the scene. Save paired captures; the illustrated-image comparison remains pending. |
 | 4.9a–e | **Exception handling.** One panel for each proposed exception, in the order listed in [section 3.3](fop-requirements.md#33-custom-exception-handling). Show the triggering action, visible error and recovery. |
 
 ## 5. Requirements checklist
@@ -124,13 +118,13 @@ Shared context gives each request the same character and lighting cues. The crea
 | Requirement | Status | Evidence |
 |---|---|---|
 | Backend written in Java | Verified | The BE-12 check communicates over HTTP with `ApiHandler` and starts `Main` in a fresh JVM. |
-| GUI frontend connected to the backend | Pending FE-10 | The React entry point still renders a starter view. Fig. 4.6 needs a visible result and matching Java response. |
+| GUI frontend connected to the backend | Partial; FE-10 pending | Live browser requests passed through Vite to Java for breakdown, context, descriptions and export. Image generation returned Cloudflare 401, so the successful PNG request and full illustrated flow are unverified. |
 | Plain arrays with counters (no Collections for application records) | Yes | [§3.1](fop-requirements.md#31-use-of-arrays-and-counters) records growth, deletion, stable ID lookup and the observed count changes for each record type. |
 | Inheritance and polymorphism | In-memory and export checks passed | [§2.3](fop-requirements.md#23-inheritance-and-polymorphism) records the three overrides and the parent-reference call used by BE-11. |
 | Custom exceptions thrown and caught | Verified through Java HTTP | [§3.3](fop-requirements.md#33-custom-exception-handling) records the actual throw and catch sites, status codes and saved state. |
-| Data saved to and reloaded from files | Verified in a fresh JVM | After editing and deleting shots, the restart check restored both scenes and verified their shot order, saved context, edited text and PNG links. It also opened the earlier report on disk. |
-| AI feature | Verified through Java | [§3.6](#36-ai-feature) records the live provider run. BE-12 exercises the full HTTP workflow with deterministic provider replies and failures. |
-| All planned features working | Java criteria verified, GUI still pending | See the [BE-12 acceptance results](#be-12-acceptance-results) for the PRD checks and remaining browser evidence. |
+| Data saved to and reloaded from files | Java and partial GUI restart verified | BE-12 restored backend records in a fresh JVM. In the live UI, context, five shots, camera edit and two descriptions survived navigation and Java restart. Live shot deletion and image persistence were not verified. |
+| AI feature | Text verified; image blocked | Live text generation succeeded. The current Cloudflare image request returned HTTP 401. Fixture-backed BE-12 checks still cover provider response parsing and failures. |
+| All planned features working | Pending FE-10 | Browser integration and export recovery passed, but two illustrated shots, successful regeneration, image-backed export, live shot deletion and saved captures remain unverified. |
 
 ### BE-12 acceptance results
 
@@ -148,18 +142,34 @@ java -cp 'target/test-classes;target/classes;target/dependency/*' com.framebyfra
 | FR-02 · Scenes | Java HTTP passed. Created scenes under both projects with omitted dialogue, checked ownership, and verified an edit and deletion stayed within the selected project. |
 | FR-03 · Breakdown | Java HTTP passed. Saved three ordered shots, rejected a partial plan, and preserved the revised camera angle when a duplicate breakdown returned 409. |
 | FR-04 · Shared context | Java HTTP passed. The fixture observed the same saved context in both description requests and both image requests. |
-| FR-05 · Frame descriptions | Java HTTP passed. An image request used the saved edit and camera choice, and the neighbouring shot generated its own illustration. GUI review is pending. |
-| FR-06 · Illustrations | Java HTTP passed. Retrieved two distinct PNGs using their shot routes. Display in the GUI is pending. |
-| FR-07 · Shot review | Java HTTP passed. Deleting the middle shot renumbered the remaining records, retained the edit, and restored both PNG associations after restart. GUI review is pending. |
-| FR-08 · Regeneration | Java HTTP passed. Regenerated one PNG, left the other unchanged, and retained saved work after provider and snapshot errors. GUI retry is pending. |
-| FR-09 · Export | Java HTTP passed. Opened the text report independently and decoded both report-relative PNGs, including the original image after regeneration. GUI export is pending. |
-| NF-01 · Stack and connection | Java loopback HTTP and JSON responses verified. The project-edit walkthrough through React is pending. |
-| NF-02 · Credentials | The check verified that each provider receives only its own fixture credential and that neither appears in Java HTTP response bodies. Browser traffic and bundle inspection are pending. |
+| FR-05 · Frame descriptions | Java HTTP and live UI generated descriptions; a saved edit survived scene reopen and Java restart. Missing-only resume and shot-specific description failure/retry remain unverified in the GUI. |
+| FR-06 · Illustrations | The live UI image request reached Cloudflare and returned 401; no PNG was generated in this walkthrough. Two displayed PNGs remain pending. |
+| FR-07 · Shot review | Camera edit persisted in the UI after restart. Live delete/renumber was not exercised because the confirmation was canceled; backend deletion remains covered by the Java acceptance check. |
+| FR-08 · Regeneration | The failed image card retained text and offered retry. A successful regeneration and previous-image retention after a failed regeneration remain unverified in the live UI. |
+| FR-09 · Export | Live export opened independently and matched shot order and edited text. An injected file-write obstruction produced a UI error and retry succeeded. Image references remain pending. |
+| NF-01 · Stack and connection | Production build/lint passed; live browser requests were proxied from Vite to Java. The regular app and backend returned HTTP 200. |
+| NF-02 · Credentials | Java reads provider settings server-side. The built frontend bundle was checked against local provider values and contained none. No credential values were printed. |
 | NF-03 · Arrays and counters | Verified through typed storage inspection and post-deletion record counts. See [§3.1](fop-requirements.md#31-use-of-arrays-and-counters) for capacity-growth evidence. |
 | NF-04 · Polymorphism | Verified by the export's project, scene and shot sections and the parent-reference call in [§2.3](fop-requirements.md#23-inheritance-and-polymorphism). |
-| NF-05 · Exceptions | All six HTTP responses verified, including separate save and load failures. GUI status feedback is pending. |
-| NF-06 · Local persistence | Verified in a fresh JVM with two scenes, shot counts and order, edited descriptions, PNG associations and report references. |
-| NF-07 · Usability and recovery | Pending FE-10. The React starter screen has no shot cards or retry controls to exercise. |
+| NF-05 · Exceptions | Backend acceptance verified the HTTP exception mappings and save/load failures. Live UI showed 400/404/409 responses, a Cloudflare 401 and a recoverable export write error. |
+| NF-06 · Local persistence | Backend acceptance verified fresh-JVM persistence. The live UI’s context, shots and edited descriptions also survived Java restart; images were not generated in this run. |
+| NF-07 · Usability and recovery | Partial: UI identified the failed image shot and exposed Retry image; export error recovery succeeded. Full FE-10 recovery and illustration workflow remain pending. |
+
+### FE-10 browser integration checkpoint · 10 December 2026
+
+The walkthrough ran against an isolated Java process and temporary data directory, with a separate Vite proxy on port 5174 forwarding to Java on port 8081. It did not reuse or stop the user’s normal Vite server on port 5173 or Java server on port 8080. The production build and lint both passed before the browser run.
+
+| Check | Observed result |
+|---|---|
+| Project and scene scope | Created two projects with separate scenes; the second scene appeared under its owning project. |
+| Breakdown and camera review | Generated five ordered shots with live text generation. Saved a `Low Angle` camera edit through the UI and verified it after Java restart. Delete confirmation was canceled, so live deletion and renumbering were not checked. |
+| Context and descriptions | Generated saved scene context and descriptions for two shots. Edited shot 1, left and reopened the scene, restarted Java, then verified context and revised text remained. No image call occurred before the explicit Generate image action. |
+| Input and prerequisite errors | Invalid project input returned 400, a missing project returned 404, and attempting a breakdown before its prerequisites returned 409. |
+| Image generation | The explicit request reached Cloudflare and returned 401. The selected card retained the saved text and showed a retry action; no PNG was produced. |
+| Export and recovery | Export returned a report path; independently opened report text matched shot order, camera edit and revised description. A temporary file-path obstruction produced a visible failure; restoring the directory and retrying succeeded. |
+| Restart and frontend checks | The Java process restarted with the same isolated data and the UI restored saved context, shots and edited descriptions. `npm.cmd run build` and `npm.cmd run lint` passed. |
+
+This is partial FE-10 evidence. The acceptance checklist remains open until two illustrated shots, successful regeneration, image-backed export, the live deletion/reordering path and saved application captures are verified. The latest image failure indicates the configured Cloudflare token was rejected; the token’s value was not printed or included in frontend assets.
 
 ## 6. Challenges faced
 

@@ -1,6 +1,6 @@
 # FrameByFrame | Backend implementation tasks
 
-**Status: 11 of 12 tasks complete.** BE-12's Java HTTP and restart checks passed. The FE-10 GUI walkthrough is pending. All routes below are relative to `/api`. See the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd).
+**Status: 11 of 12 tasks complete.** BE-12's Java HTTP and restart checks passed. The FE-10 GUI walkthrough has partial evidence, but full acceptance remains pending because Cloudflare rejected the image-generation token and two illustrated shots could not be verified. All routes below are relative to `/api`. See the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd).
 
 Use the [proposed backend package layout](TECHNICAL_DESIGN.md#proposed-backend-package-layout) to locate the classes for your task and see how a request passes between them.
 
