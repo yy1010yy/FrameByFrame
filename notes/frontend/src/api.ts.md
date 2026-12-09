@@ -16,7 +16,7 @@
 - `ApiError` extends `Error` with the backend error code and HTTP status. Views can display its `message`; network failures use `SERVER_UNREACHABLE` with a retry-oriented message.
 - `isRecord(value)` narrows a parsed JSON value to a non-array object before reading the backend error shape.
 - `pathSegment(id)` URL-encodes a record ID before adding it to a route.
-- `request<T>(path, init)` sends a request under `/api`, sets JSON content type when a body exists, returns `undefined` for a 204 without reading its body, parses JSON responses, preserves backend `{error, message}` failures, and converts connection failures into `ApiError`.
+- `request<T>(path, init)` sends a request under `/api`, sets JSON content type when a body exists, returns `undefined` for a 204 without reading its body, parses JSON responses, preserves backend `{error, message}` failures, and converts connection failures or proxy 502/503 responses without a backend error payload into a retry-oriented `ApiError`.
 - `jsonRequest(method, fields)` serializes the explicitly assembled editable fields and pairs them with the HTTP method.
 
 ## Public `api` operations
