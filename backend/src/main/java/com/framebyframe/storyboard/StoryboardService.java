@@ -265,6 +265,30 @@ public final class StoryboardService {
         return files.readImage(committed.findShot(shotId).imagePath);
     }
 
+    public synchronized String exportScene(String sceneId) throws DataPersistenceException, RecordNotFoundException {
+        requireAvailable();
+        Scene scene = committed.findScene(sceneId);
+        Shot[] shots = committed.shotsForScene(sceneId);
+        ReportEntry[] entries = new ReportEntry[shots.length + 2];
+        int entryCount = 0;
+        entries[entryCount++] = committed.findProject(scene.projectId);
+        entries[entryCount++] = scene;
+        for (Shot shot : shots) {
+            if (shot.imagePath != null && !files.hasImage(shot.imagePath)) {
+                shot = new Shot(shot.id, shot.sceneId, shot.shotNumber, shot.description, shot.shotSize,
+                        shot.cameraAngle, shot.cameraMovement, shot.frameDescription, null);
+            }
+            entries[entryCount++] = shot;
+        }
+
+        StringBuilder report = new StringBuilder();
+        for (int i = 0; i < entryCount; i++) {
+            ReportEntry entry = entries[i];
+            entry.appendToReport(report);
+        }
+        return files.writeReport(sceneId, report.toString());
+    }
+
     public Shot updateShot(String id, ShotChanges changes) throws DataPersistenceException, InvalidInputException,
             InvalidStoryboardException, RecordNotFoundException {
         changes.validate();

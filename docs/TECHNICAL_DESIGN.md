@@ -154,7 +154,7 @@ The diagram shows selected members. The record table above defines the complete 
 | `FileStore` | Loads and saves the record snapshot, stores and reads local PNGs, and writes the assembled report to disk. Resolves paths relative to the application data directory. |
 | `ReportEntry` and its subclasses | Supply the three section formats needed by a real feature. A project writes the film heading, genre and synopsis. A scene writes the setting, action and dialogue. A shot writes its numbered camera plan, frame description and image reference. |
 
-**Polymorphism in export.** `exportScene` assembles the project, selected scene and ordered shots into a temporary `ReportEntry[]` with an `entryCount`. Calling the overridden method through a parent reference lets each record write its own section. The following is proposed Java, suitable for demonstrating dynamic dispatch once implemented.
+**Polymorphism in export.** `exportScene` assembles the project, selected scene and ordered shots into a temporary `ReportEntry[]` with an `entryCount`. The call through the parent reference dispatches each record's override.
 
 ```java
 for (int i = 0; i < entryCount; i++) {
@@ -257,7 +257,7 @@ Java defaults the data directory to `.framebyframe` in the user's home directory
 
 **Load.** A fresh data directory starts with empty arrays and an initial empty snapshot. Otherwise, read the snapshot into temporary arrays, restore counts and validate types, unique IDs, parent references, scene numbering and relative image paths before serving records. Treat a missing snapshot in an existing populated directory or an invalid record as a load failure. Preserve the files and show a loading error. A missing PNG affects only that illustration. Keep the shot and its description available for regeneration.
 
-**Export.** Assemble the report through `ReportEntry`, write it under `exports/` and return its location only after the write succeeds. For example, `{"reportPath":"exports/S1-E1.txt"}`. The PNG exists independently of export. Someone receiving the report needs the referenced images alongside it in the same relative folder layout.
+**Export.** Java assembles the report through `ReportEntry`, writes it as UTF-8 under `exports/` and returns its data-relative location after an atomic move. Each export has a fresh filename. Available PNGs are referenced relative to the report, and missing ones are marked pending. A report remains readable without the app. To share it with its illustrations, preserve the relative positions of the `exports/` and `images/` directories.
 
 ## 7. Frontend integration and errors
 

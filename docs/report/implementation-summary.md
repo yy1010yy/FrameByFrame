@@ -109,7 +109,7 @@ Shared context gives each request the same character and lighting cues. The crea
 | 4.4 | **Shared context and frame review.** Scene context with a generated description and its saved revision before illustration. |
 | 4.5 | **Storyboard editing and regeneration.** Ordered illustrated frames before and after regenerating one shot. Include a neighbour for comparison and show the sequence after deleting an unwanted shot. |
 | 4.6 | **GUI–Java connection.** Successful image POST with its JSON response, followed by the PNG GET and the displayed frame. |
-| 4.7 | **Text export and local assets.** Open report with the project, scene, ordered shot details and a reference resolving to the saved PNG. |
+| 4.7 | **Text export and local assets.** The backend check opened the UTF-8 report and resolved the original PNG after regenerating its shot. See the [verified export excerpt](file-persistence.md#be-11-export-example). The GUI capture remains pending for FE-09. |
 | 4.8 | **Restart and reload.** Paired captures of the same edited scene, shot and image before stopping Java and after reopening the project. |
 | 4.9a–e | **Exception handling.** One panel for each proposed exception, in the order listed in [section 3.3](fop-requirements.md#33-custom-exception-handling). Show the triggering action, visible error and recovery. |
 
@@ -122,7 +122,7 @@ Shared context gives each request the same character and lighting cues. The crea
 | Backend written in Java | No | §3.2 and §3.5. Cite the Java server entry point and handler, then show a successful request in Fig. 4.6. |
 | GUI frontend connected to the backend | No | §3.5, Figs. 4.1 and 4.6. Show the displayed result and matching Java response. |
 | Plain arrays with counters (no Collections for application records) | Yes | [§3.1](fop-requirements.md#31-use-of-arrays-and-counters) records growth, deletion, stable ID lookup and the observed count changes for each record type. |
-| Inheritance and polymorphism | In-memory check passed | [§2.3](fop-requirements.md#23-inheritance-and-polymorphism) records the three overrides and the checked parent-reference call. BE-11 will provide the export operation and evidence for Fig. 4.7. |
+| Inheritance and polymorphism | In-memory and export checks passed | [§2.3](fop-requirements.md#23-inheritance-and-polymorphism) records the three overrides and the parent-reference call used by BE-11. |
 | Custom exceptions thrown and caught | No | [§3.3](fop-requirements.md#33-custom-exception-handling), Fig. 4.9a–e. Cite the actual throw/catch sites and resulting error for each case. |
 | Data saved to and reloaded from files | Snapshot check passed | [§2.4 and §3.4](file-persistence.md) records the Java restart, error recovery and overlapping edit checks. The illustrated GUI walkthrough remains pending for Figs. 4.7–4.8. |
 | AI feature | No | §3.6, Figs. 4.3–4.6. Record an actual scene input, generated text, reviewed description and resulting illustration. |

@@ -29,15 +29,16 @@ public void appendToReport(StringBuilder out) {
 }
 ```
 
-A Java 25 verification run assembled a project, a scene and two shots in a `ReportEntry[]`. It checked the section order and content, including a pending illustration and a report-relative image path.
+`StoryboardService.exportScene` fills a `ReportEntry[]` with the project, scene and shots in sequence. The occupied-entry counter bounds the loop. The runtime type of each parent reference selects the formatting override.
 
 ```java
-for (ReportEntry entry : entries) {
-    entry.appendToReport(out);
+for (int i = 0; i < entryCount; i++) {
+    ReportEntry entry = entries[i];
+    entry.appendToReport(report);
 }
 ```
 
-BE-11 will add the parent-reference call site in `StoryboardService.exportScene` and verify a text export written to disk.
+The BE-11 loopback check opened the generated UTF-8 file independently and verified project and scene sections, ordered shots, a pending marker and a report-relative PNG path.
 
 ## 3.1 Use of arrays and counters
 

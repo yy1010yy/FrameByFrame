@@ -1,6 +1,6 @@
 # FrameByFrame | Backend implementation tasks
 
-**Status: 10 of 12 tasks implemented.** BE-08 through BE-10 pass the backend generation workflow. All routes below are relative to `/api`. See the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd).
+**Status: 11 of 12 tasks implemented.** The backend generation and report export workflows have passed their local HTTP checks. All routes below are relative to `/api`. See the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd).
 
 Use the [proposed backend package layout](TECHNICAL_DESIGN.md#proposed-backend-package-layout) to locate the classes for your task and see how a request passes between them.
 
@@ -33,7 +33,7 @@ Document the code and behaviour that exist at that checkpoint. Replace proposed 
 - [x] **BE-02 · Implement model classes, typed arrays and stable identities.** Define `FilmProject`, `Scene` and `Shot` as subclasses of abstract `ReportEntry`, each overriding `appendToReport(StringBuilder out)`. Give `StoryboardData` typed arrays with `projectCount`, `sceneCount` and `shotCount`. Implement append, growth, lookup by ID, replacement, removal and ordered child selection.
   - **Depends on** the record and class designs. Can start alongside BE-01.
   - **Acceptance:** Fill and grow an array, remove a middle element and find the next record by its original ID. Counts match occupied slots and the vacated slot is clear. No Java Collections Framework container stores application records. A call through a `ReportEntry` reference produces distinct project, scene and shot text. Covers NF-03 and NF-04.
-  - **Verified** with an in-memory Java 25 check. See [inheritance and polymorphism](report/fop-requirements.md#23-inheritance-and-polymorphism) and [arrays and counters](report/fop-requirements.md#31-use-of-arrays-and-counters). The integrated export is planned for BE-11.
+  - **Verified** with an in-memory Java 25 check and the BE-11 export. See [inheritance and polymorphism](report/fop-requirements.md#23-inheritance-and-polymorphism) and [arrays and counters](report/fop-requirements.md#31-use-of-arrays-and-counters).
   - **Contribution record:** Codex implemented the record classes and array storage, ran the in-memory acceptance checks, and updated the class diagrams, report and code notes.
 
 - [x] **BE-03 · Implement snapshot save and startup reload.** Use `FileStore` for a UTF-8 `storyboard.txt` containing one tagged JSON record per line. Load into temporary arrays and validate IDs, parent links, numbering and relative paths. Serialise mutations, write a candidate snapshot to a temporary sibling file, then atomically replace the saved file before publishing the candidate.
@@ -85,7 +85,7 @@ Document the code and behaviour that exist at that checkpoint. Replace proposed 
 
 ## Phase 4 · Export and verify the integrated system
 
-- [ ] **BE-11 · Export a scene through the report hierarchy.** Implement `POST /scenes/{id}/export`. In `exportScene`, place the project, scene and ordered shots in a `ReportEntry[]` with an occupied-entry counter. Call the override through each parent reference. Write `exports/<sceneId>-<exportId>.txt` and return `reportPath` after the write succeeds.
+- [x] **BE-11 · Export a scene through the report hierarchy.** `POST /scenes/{id}/export` assembles the project, scene and ordered shots in a `ReportEntry[]` with an occupied-entry counter. It calls each override through the parent type, writes `exports/<sceneId>-<exportId>.txt` and returns `reportPath` after the write succeeds.
   - **Depends on** BE-03 and BE-06. BE-10 supplies real PNGs for checking references. Handoff to FE-09.
   - **Acceptance:** Open the exported file independently. It contains project and scene details, shot order, camera choices, edited descriptions and image paths that resolve relative to the export folder. A pending illustration is identified. An old report’s reference still resolves after regeneration. Covers FR-09 and NF-04.
 

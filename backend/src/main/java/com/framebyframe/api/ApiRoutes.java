@@ -121,6 +121,14 @@ public final class ApiRoutes implements ApiHandler.Dispatcher {
                     Scene scene = storyboard.generateContext(sceneId);
                     return ApiResponse.json(200, json -> writeScene(json, scene));
                 }
+                case "/export" -> {
+                    String reportPath = storyboard.exportScene(sceneId);
+                    return ApiResponse.json(201, json -> {
+                        json.writeStartObject();
+                        json.writeStringField("reportPath", reportPath);
+                        json.writeEndObject();
+                    });
+                }
             }
         }
         throw new RecordNotFoundException("API route not found.");
