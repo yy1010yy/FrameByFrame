@@ -2,6 +2,8 @@
 
 `ProjectsView` is the first screen and manages the backend project collection.
 
+The root `projects-view` class scopes the design-1 hero and decorative treatment. The page title is presentation text; the project list, editor, API calls and feedback remain record-driven.
+
 - `ProjectsViewProps.onOpenProject(projectId)` passes the selected Java-owned ID to the application shell.
 - `ProjectDraft` contains only editable project fields; `blankDraft` initializes the create form. `messageFor(failure)` returns an API or JavaScript error message for visible feedback.
 - `useEffect` calls `api.listProjects()` on mount and retry. A cleanup guard ignores a late response after unmount. The view separates loading, request failure, successful empty state and populated results.
