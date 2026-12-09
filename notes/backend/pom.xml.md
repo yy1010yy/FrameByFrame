@@ -1,3 +1,3 @@
 # pom.xml
 
-Maven reads this file to build the backend module. Its coordinates are `com.framebyframe:backend:1.0-SNAPSHOT`. The compiler source and target levels are Java 25 and the source encoding is UTF-8. The dependency `jackson-core` 2.21.4 provides the streaming JSON parser and generator used by the HTTP classes.
+Maven reads this file to build the backend module. Its coordinates are `com.framebyframe:backend:1.0-SNAPSHOT`. The compiler source and target levels are Java 25 and the source encoding is UTF-8. The dependency `jackson-core` 2.21.8 provides the streaming JSON parser and generator used for HTTP, storyboard generation and snapshot persistence. This patch release includes the fixes for CVE-2026-89407, CVE-2026-89425 and CVE-2026-68498. [CVE-2026-89407](https://github.com/advisories/GHSA-p6pp-m3f8-5c89) · [CVE-2026-89425](https://github.com/advisories/GHSA-7hhh-6rmp-j9qf) · [CVE-2026-68498](https://osv.dev/vulnerability/CVE-2026-68498)
