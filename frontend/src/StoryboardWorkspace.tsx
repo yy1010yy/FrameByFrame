@@ -16,6 +16,10 @@ type WorkspaceState =
 type BreakdownState = { status: 'loading' } | { status: 'error'; message: string } | null
 type ContextOperation = { status: 'loading' } | { status: 'error'; message: string } | null
 type DescriptionOperation = { status: 'loading' } | { status: 'error'; message: string }
+type ImageOperation =
+  | { status: 'loading'; revision: number }
+  | { status: 'error'; message: string; revision: number }
+  | { status: 'idle'; revision: number }
 type DescriptionBatch =
   | { status: 'loading'; total: number; completed: number; failures: number }
   | { status: 'complete'; total: number; completed: number; failures: number }
@@ -37,6 +41,7 @@ function StoryboardWorkspace({ sceneId, projectId, onBack }: StoryboardWorkspace
   const [operationError, setOperationError] = useState<string | null>(null)
   const [contextOperation, setContextOperation] = useState<ContextOperation>(null)
   const [descriptionOperations, setDescriptionOperations] = useState<Record<string, DescriptionOperation>>({})
+  const [imageOperations, setImageOperations] = useState<Record<string, ImageOperation>>({})
   const [descriptionBatch, setDescriptionBatch] = useState<DescriptionBatch>(null)
   const [editingShotIds, setEditingShotIds] = useState<string[]>([])
   const descriptionBatchId = useRef(0)
@@ -98,6 +103,10 @@ function StoryboardWorkspace({ sceneId, projectId, onBack }: StoryboardWorkspace
     setState((previous) => previous.status === 'ready' && previous.sceneId === sceneId
       ? { ...previous, shots: previous.shots.map((shot) => shot.id === shotId ? updated : shot) }
       : previous)
+    setImageOperations((previous) => {
+      if (previous[shotId]?.status !== 'error') return previous
+      return { ...previous, [shotId]: { status: 'idle', revision: previous[shotId].revision } }
+    })
     if (updated.frameDescription?.trim()) {
       setDescriptionOperations((previous) => {
         const next = { ...previous }
@@ -112,10 +121,49 @@ function StoryboardWorkspace({ sceneId, projectId, onBack }: StoryboardWorkspace
     }
   }
 
+  async function requestImage(shotId: string): Promise<void> {
+    const currentScene = state.status === 'ready' && state.sceneId === sceneId ? state : null
+    const currentShot = currentScene?.shots.find((shot) => shot.id === shotId)
+    if (!currentScene || !currentShot?.frameDescription?.trim()) return
+
+    const previousOperation = imageOperations[shotId]
+    if (previousOperation?.status === 'loading') return
+    const previousRevision = previousOperation?.revision ?? 0
+    setImageOperations((previous) => ({
+      ...previous,
+      [shotId]: { status: 'loading', revision: previousRevision },
+    }))
+
+    try {
+      const updatedShot = await api.generateShotImage(shotId)
+      if (!updatedShot.imageUrl) {
+        throw new Error('The server did not return a saved image. Please retry this shot.')
+      }
+      setState((previous) => previous.status === 'ready' && previous.sceneId === sceneId
+        ? { ...previous, shots: previous.shots.map((shot) => shot.id === shotId ? updatedShot : shot) }
+        : previous)
+      setImageOperations((previous) => ({
+        ...previous,
+        [shotId]: { status: 'idle', revision: previousRevision + 1 },
+      }))
+    } catch (failure) {
+      // Keep the last successful shot record and image visible when regeneration fails.
+      setImageOperations((previous) => ({
+        ...previous,
+        [shotId]: { status: 'error', message: messageFor(failure), revision: previousRevision },
+      }))
+    }
+  }
+
   async function deleteShot(shotId: string): Promise<void> {
     const hadDescriptionFailure = descriptionOperations[shotId]?.status === 'error'
     await api.deleteShot(shotId)
     setDescriptionOperations((previous) => {
+      const next = { ...previous }
+      delete next[shotId]
+      return next
+    })
+    setImageOperations((previous) => {
       const next = { ...previous }
       delete next[shotId]
       return next
@@ -355,6 +403,7 @@ function StoryboardWorkspace({ sceneId, projectId, onBack }: StoryboardWorkspace
               <div className="shot-list">
                 {currentState.shots.map((shot) => {
                   const descriptionOperation = descriptionOperations[shot.id]
+                  const imageOperation = imageOperations[shot.id]
                   return (
                     <ShotCard
                       key={shot.id}
@@ -362,10 +411,14 @@ function StoryboardWorkspace({ sceneId, projectId, onBack }: StoryboardWorkspace
                       onUpdate={saveShot}
                       onDelete={deleteShot}
                       onGenerateDescription={async (shotId) => { await requestDescription(shotId) }}
+                      onGenerateImage={requestImage}
                       onEditingChange={setShotEditing}
                       contextAvailable={contextAvailable}
                       descriptionStatus={descriptionOperation?.status ?? 'idle'}
                       descriptionError={descriptionOperation?.status === 'error' ? descriptionOperation.message : null}
+                      imageStatus={imageOperation?.status ?? 'idle'}
+                      imageError={imageOperation?.status === 'error' ? imageOperation.message : null}
+                      imageRevision={imageOperation?.revision ?? 0}
                       batchRunning={Boolean(batchRunning)}
                     />
                   )

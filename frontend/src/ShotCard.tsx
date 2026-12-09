@@ -6,10 +6,14 @@ interface ShotCardProps {
   onUpdate: (shotId: string, changes: ShotChanges) => Promise<void>
   onDelete: (shotId: string) => Promise<void>
   onGenerateDescription: (shotId: string) => Promise<void>
+  onGenerateImage: (shotId: string) => Promise<void>
   onEditingChange: (shotId: string, editing: boolean) => void
   contextAvailable: boolean
   descriptionStatus: 'idle' | 'loading' | 'error'
   descriptionError: string | null
+  imageStatus: 'idle' | 'loading' | 'error'
+  imageError: string | null
+  imageRevision: number
   batchRunning: boolean
 }
 
@@ -31,15 +35,24 @@ function draftFromShot(shot: Shot): ShotDraft {
   }
 }
 
+function imageSourceForRevision(imageUrl: string, revision: number): string {
+  if (revision === 0) return imageUrl
+  return `${imageUrl}${imageUrl.includes('?') ? '&' : '?'}_refresh=${revision}`
+}
+
 function ShotCard({
   shot,
   onUpdate,
   onDelete,
   onGenerateDescription,
+  onGenerateImage,
   onEditingChange,
   contextAvailable,
   descriptionStatus,
   descriptionError,
+  imageStatus,
+  imageError,
+  imageRevision,
   batchRunning,
 }: ShotCardProps) {
   const [editing, setEditing] = useState(false)
@@ -48,8 +61,11 @@ function ShotCard({
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [draft, setDraft] = useState<ShotDraft>(() => draftFromShot(shot))
-  const [imageFailed, setImageFailed] = useState(false)
+  const [imageFailureKey, setImageFailureKey] = useState<string | null>(null)
   const hasFrameDescription = Boolean(shot.frameDescription?.trim())
+  const imageKey = `${shot.imageUrl ?? ''}:${imageRevision}`
+  const imageFailed = imageFailureKey === imageKey
+  const imageSource = shot.imageUrl ? imageSourceForRevision(shot.imageUrl, imageRevision) : null
 
   function startEditing() {
     setDraft(draftFromShot(shot))
@@ -99,8 +115,8 @@ function ShotCard({
         <span className="shot-id">{shot.id}</span>
         {!editing && !confirmingDelete && (
           <div className="shot-card-tools">
-            <button className="button button-quiet" type="button" disabled={batchRunning || descriptionStatus === 'loading'} onClick={startEditing}>Edit shot</button>
-            <button className="button button-quiet" type="button" disabled={batchRunning || descriptionStatus === 'loading'} onClick={() => { setError(null); setConfirmingDelete(true) }}>Delete</button>
+            <button className="button button-quiet" type="button" disabled={batchRunning || descriptionStatus === 'loading' || imageStatus === 'loading'} onClick={startEditing}>Edit shot</button>
+            <button className="button button-quiet" type="button" disabled={batchRunning || descriptionStatus === 'loading' || imageStatus === 'loading'} onClick={() => { setError(null); setConfirmingDelete(true) }}>Delete</button>
           </div>
         )}
       </header>
@@ -165,13 +181,37 @@ function ShotCard({
         </div>
 
         <div className="shot-illustration">
-          {shot.imageUrl && !imageFailed ? (
-            <img src={shot.imageUrl} alt={`Illustration for shot ${shot.shotNumber}`} loading="lazy" onError={() => setImageFailed(true)} />
-          ) : (
-            <div className="image-placeholder" role="img" aria-label={imageFailed ? 'Saved illustration could not be loaded' : hasFrameDescription ? 'Illustration not generated yet' : 'No illustration available'}>
-              <span className="placeholder-frame" aria-hidden="true"><span>✳</span></span>
-              <p>{imageFailed ? 'Saved illustration unavailable' : hasFrameDescription ? 'Illustration pending' : 'No illustration yet'}</p>
+          <div className="shot-image-preview">
+            {imageSource && !imageFailed ? (
+              <img key={imageKey} src={imageSource} alt={`Illustration for shot ${shot.shotNumber}`} loading="lazy" onError={() => setImageFailureKey(imageKey)} />
+            ) : (
+              <div className="image-placeholder" role="img" aria-label={imageFailed ? 'Saved illustration could not be loaded' : hasFrameDescription ? 'Illustration not generated yet' : 'No illustration available'}>
+                <span className="placeholder-frame" aria-hidden="true"><span>✳</span></span>
+                <p>{imageFailed ? 'Saved illustration unavailable' : hasFrameDescription ? 'Illustration pending' : 'No illustration yet'}</p>
+              </div>
+            )}
+          </div>
+          {!editing ? (
+            <div className="shot-image-actions">
+              <div className="shot-image-feedback">
+                {imageStatus === 'loading' && <p className="shot-image-progress" role="status">Generating this frame…</p>}
+                {imageError && <p className="shot-image-error" role="alert">{imageError}</p>}
+                {!hasFrameDescription && <p className="shot-image-hint">Save a frame description before generating an illustration.</p>}
+              </div>
+              {hasFrameDescription && (
+                <button
+                  className="button button-secondary"
+                  type="button"
+                  disabled={imageStatus === 'loading'}
+                  aria-busy={imageStatus === 'loading'}
+                  onClick={() => void onGenerateImage(shot.id)}
+                >
+                  {imageStatus === 'loading' ? 'Generating…' : imageStatus === 'error' ? 'Retry image' : shot.imageUrl ? 'Regenerate image' : 'Generate image'}
+                </button>
+              )}
             </div>
+          ) : (
+            <div className="shot-image-actions"><p className="shot-image-hint">Save or cancel this edit before requesting an illustration.</p></div>
           )}
         </div>
       </div>
@@ -180,8 +220,8 @@ function ShotCard({
       {confirmingDelete && !editing && (
         <div className="shot-delete-confirm" role="group" aria-label={`Confirm deleting shot ${shot.shotNumber}`}>
           <span>Delete this shot? Later shots will be renumbered.</span>
-          <button className="button button-danger" type="button" onClick={() => void deleteShot()} disabled={deleting || batchRunning || descriptionStatus === 'loading'}>{deleting ? 'Deleting…' : 'Delete shot'}</button>
-          <button className="button button-quiet" type="button" onClick={() => setConfirmingDelete(false)} disabled={deleting || batchRunning || descriptionStatus === 'loading'}>Keep shot</button>
+          <button className="button button-danger" type="button" onClick={() => void deleteShot()} disabled={deleting || batchRunning || descriptionStatus === 'loading' || imageStatus === 'loading'}>{deleting ? 'Deleting…' : 'Delete shot'}</button>
+          <button className="button button-quiet" type="button" onClick={() => setConfirmingDelete(false)} disabled={deleting || batchRunning || descriptionStatus === 'loading' || imageStatus === 'loading'}>Keep shot</button>
         </div>
       )}
     </article>
