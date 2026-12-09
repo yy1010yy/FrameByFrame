@@ -24,6 +24,11 @@ type DescriptionBatch =
   | { status: 'loading'; total: number; completed: number; failures: number }
   | { status: 'complete'; total: number; completed: number; failures: number }
   | null
+type ExportOperation =
+  | { sceneId: string; status: 'loading' }
+  | { sceneId: string; status: 'success'; reportPath: string }
+  | { sceneId: string; status: 'error'; message: string }
+  | null
 
 function orderShots(shots: Shot[]): Shot[] {
   return [...shots].sort((first, second) => first.shotNumber - second.shotNumber)
@@ -43,6 +48,7 @@ function StoryboardWorkspace({ sceneId, projectId, onBack }: StoryboardWorkspace
   const [descriptionOperations, setDescriptionOperations] = useState<Record<string, DescriptionOperation>>({})
   const [imageOperations, setImageOperations] = useState<Record<string, ImageOperation>>({})
   const [descriptionBatch, setDescriptionBatch] = useState<DescriptionBatch>(null)
+  const [exportOperation, setExportOperation] = useState<ExportOperation>(null)
   const [editingShotIds, setEditingShotIds] = useState<string[]>([])
   const descriptionBatchId = useRef(0)
 
@@ -70,6 +76,27 @@ function StoryboardWorkspace({ sceneId, projectId, onBack }: StoryboardWorkspace
     setState({ status: 'loading', sceneId })
     setOperationError(null)
     setRetryCount((count) => count + 1)
+  }
+
+  async function exportScene(requestedSceneId: string) {
+    setExportOperation({ sceneId: requestedSceneId, status: 'loading' })
+    try {
+      const result = await api.exportScene(requestedSceneId)
+      if (!result.reportPath?.trim()) {
+        throw new Error('The server exported the scene but did not return a report path.')
+      }
+      setExportOperation({
+        sceneId: requestedSceneId,
+        status: 'success',
+        reportPath: result.reportPath,
+      })
+    } catch (failure) {
+      setExportOperation({
+        sceneId: requestedSceneId,
+        status: 'error',
+        message: messageFor(failure),
+      })
+    }
   }
 
   async function requestBreakdown(requestedSceneId: string) {
@@ -292,6 +319,10 @@ function StoryboardWorkspace({ sceneId, projectId, onBack }: StoryboardWorkspace
     ? currentState.shots.filter((shot) => !shot.frameDescription?.trim()).length
     : 0
   const batchRunning = descriptionBatch?.status === 'loading'
+  const currentExport = currentState.status === 'ready' && exportOperation?.sceneId === currentState.scene.id
+    ? exportOperation
+    : null
+  const exportRunning = currentExport?.status === 'loading'
 
   return (
     <section>
@@ -311,8 +342,27 @@ function StoryboardWorkspace({ sceneId, projectId, onBack }: StoryboardWorkspace
               <h1>{currentState.scene.title}</h1>
               <p className="storyboard-subtitle">Review the written scene, then shape the camera plan one shot at a time.</p>
             </div>
-            <div className="shot-count"><strong>{currentState.shots.length}</strong><span>{currentState.shots.length === 1 ? 'shot' : 'shots'}</span></div>
+            <div className="storyboard-heading-actions">
+              <div className="shot-count"><strong>{currentState.shots.length}</strong><span>{currentState.shots.length === 1 ? 'shot' : 'shots'}</span></div>
+              <button
+                className="button button-secondary"
+                type="button"
+                disabled={exportRunning || editingShotIds.length > 0}
+                aria-busy={exportRunning}
+                onClick={() => void exportScene(currentState.scene.id)}
+              >
+                {exportRunning ? 'Exporting scene…' : currentExport?.status === 'error' ? 'Retry export' : currentExport?.status === 'success' ? 'Export again' : 'Export scene'}
+              </button>
+            </div>
           </div>
+
+          {editingShotIds.length > 0 && <p className="export-hint">Save or cancel the open shot edit before exporting.</p>}
+          {currentExport?.status === 'success' && (
+            <p className="export-feedback" role="status">
+              Scene report saved at <code>{currentExport.reportPath}</code>
+            </p>
+          )}
+          {currentExport?.status === 'error' && <p className="export-error" role="alert">Export failed: {currentExport.message}</p>}
 
           <section className="scene-summary" aria-labelledby="scene-summary-heading">
             <div className="scene-summary-header">

@@ -3,6 +3,7 @@ package com.framebyframe.ai;
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
+import com.framebyframe.config.EnvironmentConfig;
 import com.framebyframe.exception.AIServiceException;
 
 import javax.imageio.ImageIO;
@@ -42,8 +43,8 @@ public final class AiClient {
     private final ConnectionFactory connections;
 
     public AiClient() {
-        this(System.getenv("ILMU_API_KEY"), System.getenv("CLOUDFLARE_API_TOKEN"),
-                System.getenv("CLOUDFLARE_ACCOUNT_ID"),
+        this(EnvironmentConfig.value("ILMU_API_KEY"), EnvironmentConfig.value("CLOUDFLARE_API_TOKEN"),
+                EnvironmentConfig.value("CLOUDFLARE_ACCOUNT_ID"),
                 modelFromEnvironment("ILMU_TEXT_MODEL", TEXT_MODEL),
                 url -> (HttpURLConnection) url.openConnection());
     }
@@ -91,7 +92,7 @@ public final class AiClient {
     }
 
     private static String modelFromEnvironment(String variable, String defaultModel) {
-        String model = System.getenv(variable);
+        String model = EnvironmentConfig.value(variable);
         return model == null || model.isBlank() ? defaultModel : model.strip();
     }
 

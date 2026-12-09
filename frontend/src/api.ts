@@ -31,6 +31,11 @@ export interface Shot {
   imageUrl: string | null
 }
 
+/** The backend-relative path of an exported scene report. */
+export interface SceneExport {
+  reportPath: string
+}
+
 /** Editable project fields accepted by project create and replace operations. */
 export type FilmProjectFields = Pick<FilmProject, 'title' | 'genre' | 'synopsis'>
 
@@ -254,5 +259,10 @@ export const api = {
   /** Regenerates one shot using saved backend data; no local file path is sent. */
   generateShotImage(id: string): Promise<Shot> {
     return request<Shot>(`/shots/${pathSegment(id)}/image`, { method: 'POST' })
+  },
+
+  /** Writes the saved scene and returns its backend-relative report path. */
+  exportScene(sceneId: string): Promise<SceneExport> {
+    return request<SceneExport>(`/scenes/${pathSegment(sceneId)}/export`, { method: 'POST' })
   },
 }

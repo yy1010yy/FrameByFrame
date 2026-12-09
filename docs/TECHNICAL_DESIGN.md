@@ -208,19 +208,11 @@ For example, the request body for `PATCH /api/shots/H1` can be `{"frameDescripti
 
 ## 5. Generation, review and recovery
 
-Set `ILMU_API_KEY` in the Java process environment for text generation. `ILMU_TEXT_MODEL` optionally overrides the default `ilmu-mini-v3.3`. Text requests use ILMU's Gemini-compatible endpoint with bearer authentication. [ILMU API keys](https://docs.ilmu.ai/docs/admin/api-keys) · [ILMU Gemini compatibility](https://docs.ilmu.ai/docs/getting-started/sdks)
+Set `ILMU_API_KEY` for text generation. `ILMU_TEXT_MODEL` optionally overrides the default `ilmu-mini-v3.3`. Text requests use ILMU's Gemini-compatible endpoint with bearer authentication. [ILMU API keys](https://docs.ilmu.ai/docs/admin/api-keys) · [ILMU Gemini compatibility](https://docs.ilmu.ai/docs/getting-started/sdks)
 
-For images, open Workers AI in the Cloudflare dashboard, choose **Use REST API**, create a Workers AI API token, and copy the Account ID. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in the Java process environment. The client calls `@cf/black-forest-labs/flux-1-schnell` on the Workers AI REST API. [Cloudflare setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/) · [FLUX.1 Schnell model](https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/)
+For images, open Workers AI in the Cloudflare dashboard, choose **Use REST API**, create a Workers AI API token, and copy the Account ID. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The client calls `@cf/black-forest-labs/flux-1-schnell` on the Workers AI REST API. [Cloudflare setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/) · [FLUX.1 Schnell model](https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/)
 
-Store local values in the Git-ignored root `.env` using `.env.example` as a template. Java reads the process environment at startup. In IntelliJ, set the variables under **Run → Edit Configurations → Environment variables** before restarting. From PowerShell at the project root, run the following and start Java in the same terminal.
-
-```powershell
-foreach ($line in (Get-Content -LiteralPath .env)) {
-    if ($line -match '^\s*(ILMU_API_KEY|ILMU_TEXT_MODEL|CLOUDFLARE_ACCOUNT_ID|CLOUDFLARE_API_TOKEN)\s*=(.*)$') {
-        [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2].Trim().Trim('"').Trim("'"))
-    }
-}
-```
+Store local values in the Git-ignored repository-root `.env`, using `.env.example` as a blank template. `EnvironmentConfig` reads a nonblank process environment value first, then falls back to the repository-root `.env`; this works when Java starts from the repository root, `backend`, or a nested build directory. In IntelliJ, process environment variables configured under **Run → Edit Configurations → Environment variables** still take precedence. Restart Java after changing either source because `AiClient` resolves the settings at startup. The local parser supports simple `NAME=value` assignments, optional `export`, matching single or double quotes and trailing comments on unquoted values; it does not expand variables or support multiline values. The application never logs credential values.
 
 | Stage | Java input and processing | Saved result and creator decision |
 |---|---|---|
