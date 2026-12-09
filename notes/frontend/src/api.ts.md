@@ -7,6 +7,7 @@
 - `FilmProject` describes the JSON project record, including the Java-owned ID.
 - `Scene` describes the public scene record, including its parent ID and nullable `dialogue` and `visualContext` values.
 - `Shot` describes the public shot record, including its ordered number and `imageUrl: string | null`. It deliberately has no local filesystem path field.
+- `SceneExport` describes the backend response to a scene export and exposes its backend-relative `reportPath`.
 - `FilmProjectFields` contains only the editable project fields accepted by create and update.
 - `SceneFields` contains only editable scene fields; dialogue may be omitted or sent as a string or `null`.
 - `ShotChanges` contains only fields accepted by the shot PATCH route. A public shot may have a null `frameDescription`, but a patch takes a string; an empty string clears it.
@@ -30,3 +31,4 @@
 - `generateSceneContext(sceneId)` sends a bodyless POST to the BE-09 context route and returns the updated scene with its saved `visualContext`.
 - `generateShotDescription(shotId)` sends a bodyless POST to the BE-09 description route and returns the updated shot with its saved `frameDescription`.
 - `generateShotImage(id)` posts to the selected shot's image route with no request body. The backend chooses and retains the local image path; the frontend only receives a public `imageUrl`.
+- `exportScene(sceneId)` sends a bodyless POST to the BE-11 scene export route and returns the saved report's relative path.

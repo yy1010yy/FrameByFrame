@@ -4,9 +4,9 @@
 
 ## Configuration and entry points
 
-- `AiClient()` opens provider connections with `HttpURLConnection`. It reads `ILMU_API_KEY` and optional `ILMU_TEXT_MODEL` for text. The default text model is `ilmu-mini-v3.3`. For images it reads `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` and calls FLUX.1 Schnell.
+- `AiClient()` opens provider connections with `HttpURLConnection`. It resolves `ILMU_API_KEY`, optional `ILMU_TEXT_MODEL`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` through `EnvironmentConfig`. Process environment values take precedence; local development can fall back to the ignored repository-root `.env`. The default text model is `ilmu-mini-v3.3`; images use FLUX.1 Schnell.
 - The package-private constructor accepts both credentials, the image account ID, the text model and an injectable `ConnectionFactory`. The factory's `open(url)` returns a fresh connection to the specified provider URL.
-- `modelFromEnvironment(variable, defaultModel)` uses the default for an unset or blank variable and strips surrounding whitespace from an override.
+- `modelFromEnvironment(variable, defaultModel)` uses `EnvironmentConfig` and selects the default for an unset or blank model, stripping surrounding whitespace from an override.
 - `generateText(prompt)` validates the model ID and returns the selected ILMU candidate's final text parts in order. `generateImage(prompt)` validates the Cloudflare account ID and enforces `MAX_IMAGE_PROMPT` (2,048 characters) before requesting an image. It returns PNG bytes. Both throw `AIServiceException` for failed requests and unusable output.
 
 ## Request and response

@@ -11,6 +11,7 @@
 - Shot selectors style ordered shot cards, action and camera fields, edit forms, frame descriptions, image previews and placeholders, deletion confirmation and per-operation errors.
 - Per-shot description selectors style generation, progress and retry feedback beside the affected frame description.
 - Image action selectors style explicit generate/regenerate controls, per-shot progress and error feedback, and the frame-description prerequisite at desktop and narrow widths.
+- `.storyboard-heading-actions` aligns the shot count and explicit scene-export action. Export success, failure and unsaved-edit hint selectors show the returned report path and operation state.
 - Loading selectors provide a spinner animation; responsive media queries stack panels and cards and collapse camera fields on narrow screens.
 
 The stylesheet contains presentation only; Java records, API calls and request state remain in the React components.
