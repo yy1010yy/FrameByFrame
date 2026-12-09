@@ -1,12 +1,15 @@
 # App.css
 
-`App.css` styles the project library and detail view rendered by `ProjectsView`.
+`App.css` styles the FrameByFrame shell and its project, scene and camera-plan review screens. The design uses a restrained forest-green and warm-paper palette, serif display headings and compact sans-serif form and record text.
 
-- `.app-shell`, `.topbar`, `.brand` and `.page-footer` define the shared page frame and brand header.
-- `.projects-page`, `.page-heading` and `.projects-layout` provide responsive layout for the library, list and editor.
-- `.project-card`, `.project-grid`, `.button-*`, `.genre-tag` and `.delete-confirm` style project records and their open, edit and delete actions.
-- `.state-card` and its loading, error and empty variants keep request loading, request failure and a successful empty list visually distinct.
-- `.project-form-card`, `.field-label`, form input, textarea, feedback and action selectors style the create/edit form and visible validation errors.
-- `.editor-prompt` and `.prompt-art` style the empty editor panel shown when the form is closed.
-- `.project-details-page`, `.detail-hero`, `.detail-cover` and `.detail-note` style the opened project’s saved details.
-- Responsive media queries collapse the list/editor columns and adjust card layout for tablet and phone widths. The reduced-motion query minimizes animation for users who request it.
+- Root variables define the forest, paper, ink, muted, line, error and shadow colors used across the interface.
+- Shell selectors style the top bar, brand mark, workspace label, content width and footer.
+- Shared page, eyebrow, back-link, button, panel, editor and state selectors keep navigation, forms and feedback consistent.
+- Project selectors style the library cards, empty state, metadata and create/edit panel.
+- Scene selectors style the project scene list, scene rows, location/time summary and dialogue display.
+- `.context-review` and `.context-text` present saved shared visual context; the empty and error selectors style its generation prerequisite and feedback. `.description-batch-controls` styles missing-description progress and retry actions.
+- Shot selectors style ordered shot cards, action and camera fields, edit forms, frame descriptions, image placeholders, deletion confirmation and per-operation errors.
+- Per-shot description selectors style generation, progress and retry feedback beside the affected frame description.
+- Loading selectors provide a spinner animation; responsive media queries stack panels and cards and collapse camera fields on narrow screens.
+
+The stylesheet contains presentation only; Java records, API calls and request state remain in the React components.

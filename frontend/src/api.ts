@@ -222,6 +222,21 @@ export const api = {
     return request<Shot[]>(`/scenes/${pathSegment(sceneId)}/shots`)
   },
 
+  /** Requests and saves the scene's ordered camera plan through Java. */
+  generateBreakdown(sceneId: string): Promise<Shot[]> {
+    return request<Shot[]>(`/scenes/${pathSegment(sceneId)}/breakdown`, { method: 'POST' })
+  },
+
+  /** Generates and saves the scene's shared visual context. */
+  generateSceneContext(sceneId: string): Promise<Scene> {
+    return request<Scene>(`/scenes/${pathSegment(sceneId)}/context`, { method: 'POST' })
+  },
+
+  /** Generates and saves one shot's frame description using its current camera plan. */
+  generateShotDescription(shotId: string): Promise<Shot> {
+    return request<Shot>(`/shots/${pathSegment(shotId)}/description`, { method: 'POST' })
+  },
+
   updateShot(id: string, changes: ShotChanges): Promise<Shot> {
     return request<Shot>(`/shots/${pathSegment(id)}`, jsonRequest('PATCH', {
       ...(changes.description === undefined ? {} : { description: changes.description }),

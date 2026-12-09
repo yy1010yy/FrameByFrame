@@ -1,20 +1,10 @@
 # ScenesView.tsx
 
-`ScenesView` shows the scene collection for one selected project and coordinates scene create, edit, delete and storyboard selection. It reuses the `Scene`, `SceneFields` types and existing `api.listScenes`, `createScene`, `updateScene` and `deleteScene` functions.
+`ScenesView` manages one project's scenes and connects scene editing to the storyboard route.
 
-## Helpers and state
-
-- `SceneListState` associates loading, error and ready results with the project ID requested. The render hides old project records while another project’s request is pending.
-- `EMPTY_SCENE` supplies blank editor values, including blank optional dialogue.
-- `messageFor(failure)` returns the user-facing `ApiError.message`, another `Error.message`, or a general fallback.
-- `ScenesView` stores the loaded scene array, project-scoped list state and retry counter, editor mode and draft, form/action errors, and save/delete progress.
-
-## `ScenesView({ project, onOpenScene })`
-
-- Its `useEffect` calls `api.listScenes(project.id)` when the project ID or retry counter changes. Cleanup ignores late results from a prior project view. A successful empty array is rendered separately from loading and failure.
-- `retryLoading()` puts the current project list back into loading state and repeats the request.
-- `startNewScene()` opens a clean editor. `startEditing(scene)` fills it from the selected saved record, translating nullable dialogue to an editable blank string. `closeEditor()` clears the editor after cancellation or a successful save.
-- `saveScene(event)` checks the required title, description, location and time of day, then calls `api.createScene(project.id, fields)` or `api.updateScene(scene.id, fields)`. Blank dialogue is omitted so the backend stores it as unset. Success inserts or replaces the returned scene; request failure leaves the draft open with an error.
-- `deleteScene(scene)` calls `api.deleteScene(scene.id)`. It removes only the selected ID from local state after the empty 204 succeeds, and reports errors without removing the record.
-- The scene card’s Open storyboard action calls `onOpenScene(scene.id, project.id)`, which carries both stable IDs into the app route and workspace. Edit and Delete remain scoped to each scene ID.
-- The view offers loading, list failure with Retry, successful empty state and actual API records. The editor stays available beside each state so users can create or correct scene details.
+- `ScenesViewProps` carries the selected `projectId`, a back callback and `onOpenScene(sceneId, projectId)`. `ViewState` associates loading, error and ready project/scene data with the project ID. `messageFor(failure)` provides visible error text.
+- `useEffect` loads `api.getProject(projectId)` and `api.listScenes(projectId)` together. Its cleanup guard ignores late responses; a project-ID mismatch renders loading instead of another project's data.
+- `retryLoading()` repeats the paired reads. `startNewScene()` clears the editor. `startEditScene(scene)` seeds the editor from the selected saved record.
+- `saveScene(fields)` calls the project-scoped create route or scene update route, then inserts or replaces only the returned stable scene ID in the current project's list.
+- `deleteScene(sceneId)` calls the scene delete route and removes that scene after a successful 204. The inline confirmation reduces accidental deletion; failures stay visible in the scene-list panel.
+- Scene cards show the returned scene details, open the storyboard with both IDs, or select the record for editing. `SceneEditor` owns the form draft and save feedback.

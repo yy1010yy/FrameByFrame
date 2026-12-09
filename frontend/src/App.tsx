@@ -1,66 +1,91 @@
 import { useEffect, useState } from 'react'
 import ProjectsView from './ProjectsView'
+import ScenesView from './ScenesView'
 import StoryboardWorkspace from './StoryboardWorkspace'
 import './App.css'
 
-interface SceneRoute {
-  sceneId: string
-}
+type AppRoute =
+  | { screen: 'projects' }
+  | { screen: 'scenes'; projectId: string }
+  | { screen: 'storyboard'; projectId: string | null; sceneId: string }
 
-function readSceneRoute(): SceneRoute | null {
-  const sceneId = new URLSearchParams(window.location.search).get('sceneId')
-  return sceneId ? { sceneId } : null
+function readRoute(): AppRoute {
+  const query = new URLSearchParams(window.location.search)
+  const sceneId = query.get('sceneId')
+  const projectId = query.get('projectId')
+
+  if (sceneId) return { screen: 'storyboard', projectId, sceneId }
+  if (projectId) return { screen: 'scenes', projectId }
+  return { screen: 'projects' }
 }
 
 function App() {
-  const [sceneRoute, setSceneRoute] = useState<SceneRoute | null>(readSceneRoute)
-  const [openedFromProject, setOpenedFromProject] = useState(false)
+  const [route, setRoute] = useState<AppRoute>(readRoute)
 
   useEffect(() => {
-    function syncRouteFromHistory() {
-      setSceneRoute(readSceneRoute())
-      setOpenedFromProject(false)
+    function syncRoute() {
+      setRoute(readRoute())
     }
 
-    window.addEventListener('popstate', syncRouteFromHistory)
-    return () => window.removeEventListener('popstate', syncRouteFromHistory)
+    window.addEventListener('popstate', syncRoute)
+    return () => window.removeEventListener('popstate', syncRoute)
   }, [])
 
-  function openScene(sceneId: string, projectId: string) {
-    const nextUrl = new URL(window.location.href)
-    nextUrl.searchParams.set('sceneId', sceneId)
-    nextUrl.searchParams.set('projectId', projectId)
-    window.history.pushState({ frameByFrameScene: true }, '', `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`)
-    setOpenedFromProject(true)
-    setSceneRoute({ sceneId })
+  function navigate(nextRoute: AppRoute) {
+    const url = new URL(window.location.href)
+    url.searchParams.delete('projectId')
+    url.searchParams.delete('sceneId')
+
+    if (nextRoute.screen !== 'projects') url.searchParams.set('projectId', nextRoute.projectId ?? '')
+    if (nextRoute.screen === 'storyboard') url.searchParams.set('sceneId', nextRoute.sceneId)
+
+    window.history.pushState({}, '', url.pathname + url.search + url.hash)
+    setRoute(nextRoute)
   }
 
-  function closeScene() {
-    if (openedFromProject) {
-      window.history.back()
-      return
-    }
+  function openStoryboard(sceneId: string, projectId: string) {
+    navigate({ screen: 'storyboard', sceneId, projectId })
+  }
 
-    const nextUrl = new URL(window.location.href)
-    nextUrl.searchParams.delete('sceneId')
-    nextUrl.searchParams.delete('projectId')
-    window.history.replaceState({}, '', `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`)
-    setSceneRoute(null)
+  function backFromStoryboard(projectId: string | null) {
+    if (projectId) navigate({ screen: 'scenes', projectId })
+    else navigate({ screen: 'projects' })
   }
 
   return (
-    <>
-      <div hidden={sceneRoute !== null}>
-        <ProjectsView onOpenScene={openScene} />
+    <div className="app-shell">
+      <header className="topbar">
+        <button className="brand" type="button" onClick={() => navigate({ screen: 'projects' })} aria-label="FrameByFrame projects">
+          <span className="brand-mark" aria-hidden="true">F<span>·</span>F</span>
+          <span className="brand-name">FrameByFrame</span>
+        </button>
+        <div className="workspace-label">Project workspace</div>
+      </header>
+
+      <div className="app-main">
+        {route.screen === 'projects' && <ProjectsView onOpenProject={(projectId) => navigate({ screen: 'scenes', projectId })} />}
+        {route.screen === 'scenes' && (
+          <ScenesView
+            projectId={route.projectId}
+            onBack={() => navigate({ screen: 'projects' })}
+            onOpenScene={openStoryboard}
+          />
+        )}
+        {route.screen === 'storyboard' && (
+          <StoryboardWorkspace
+            key={route.sceneId}
+            sceneId={route.sceneId}
+            projectId={route.projectId}
+            onBack={backFromStoryboard}
+          />
+        )}
       </div>
-      {sceneRoute && (
-        <StoryboardWorkspace
-          key={sceneRoute.sceneId}
-          sceneId={sceneRoute.sceneId}
-          onBack={closeScene}
-        />
-      )}
-    </>
+
+      <footer className="page-footer">
+        <span>FRAMEBYFRAME</span>
+        <span>One frame at a time.</span>
+      </footer>
+    </div>
   )
 }
 
