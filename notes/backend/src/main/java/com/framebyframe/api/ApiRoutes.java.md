@@ -44,6 +44,7 @@ See the companion notes for [Main](../Main.java.md), [ApiHandler](ApiHandler.jav
 | `GET /scenes/{id}/shots` | Calls `listShots(sceneId)` and returns `200` with shots in story order. An existing scene with no shots returns `[]`. A missing scene gives `404`. |
 | `POST /scenes/{id}/breakdown` | Generates and saves a complete shot plan and returns `201` with the ordered shots. A repeated request for a scene with shots gives `409`. |
 | `POST /scenes/{id}/context` | Generates shared context using the scene's reviewed shots and returns `200` with the saved scene. |
+| `POST /scenes/{id}/export` | Calls `storyboard.exportScene(sceneId)` and returns `201` with a data-relative `reportPath` after saving. An unknown scene gives `404`, and a failed write gives `500`. |
 | `PATCH /shots/{id}` | Reads the supplied shot fields, calls `storyboard.updateShot`, and returns `200` with the saved shot. A missing shot gives `404`. |
 | `DELETE /shots/{id}` | Calls `storyboard.deleteShot` and returns an empty `204` after the removal and numbering changes are saved together. A missing shot gives `404`. |
 | `POST /shots/{id}/description` | Generates a description from the shot and its saved scene context and returns `200` with the saved shot. |
@@ -52,7 +53,7 @@ See the companion notes for [Main](../Main.java.md), [ApiHandler](ApiHandler.jav
 
 ## Helper methods and request data
 
-**`dispatchSceneChild(method, action, sceneId)`** handles GET for the shot list and POST for breakdown and shared context. Generation POSTs use saved records and take an empty body. Missing prerequisites propagate as `409`; provider errors and invalid generated plans propagate as `502`.
+**`dispatchSceneChild(method, action, sceneId)`** handles GET for the shot list and POST for breakdown, shared context and export. These POSTs use saved records and take an empty body. Missing generation prerequisites propagate as `409`. Provider errors and invalid generated plans propagate as `502`.
 
 **`dispatchShotImage(method, id)`** handles the exact `/image` suffix after a shot ID. POST generates or regenerates from saved inputs and takes no request body. GET reads the current image and returns an `ApiResponse.png`. Other methods throw `RecordNotFoundException`.
 

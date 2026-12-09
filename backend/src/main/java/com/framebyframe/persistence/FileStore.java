@@ -8,10 +8,12 @@ import com.framebyframe.storyboard.Shot;
 import com.framebyframe.storyboard.StoryboardData;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.UUID;
 import java.util.regex.Pattern;
 
 import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
@@ -20,6 +22,7 @@ import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 
 public final class FileStore {
     private static final Pattern IMAGE_PATH = Pattern.compile("images/[^/\\\\:*?\"<>|\\p{Cntrl}]+\\.png");
+    private static final Pattern REPORT_SCENE_ID = Pattern.compile("[A-Za-z0-9_-]{1,64}");
 
     private final Path dataDirectory;
     private final Path snapshot;
@@ -114,6 +117,32 @@ public final class FileStore {
         Files.deleteIfExists(dataDirectory.resolve(relativePath));
     }
 
+    public boolean hasImage(String relativePath) {
+        return relativePath != null && IMAGE_PATH.matcher(relativePath).matches()
+                && Files.isDirectory(dataDirectory.resolve("images"), NOFOLLOW_LINKS)
+                && Files.isRegularFile(dataDirectory.resolve(relativePath), NOFOLLOW_LINKS);
+    }
+
+    public String writeReport(String sceneId, String text) throws DataPersistenceException {
+        String fileId = REPORT_SCENE_ID.matcher(sceneId).matches()
+                ? sceneId : UUID.nameUUIDFromBytes(sceneId.getBytes(StandardCharsets.UTF_8)).toString();
+        String name = fileId + "-" + UUID.randomUUID() + ".txt";
+        Path temporary = null;
+        try {
+            Path directory = Files.createDirectories(dataDirectory.resolve("exports"));
+            if (!Files.isDirectory(directory, NOFOLLOW_LINKS)) {
+                throw new IOException("Invalid export directory.");
+            }
+            temporary = Files.createTempFile(directory, "report-", ".tmp");
+            Files.writeString(temporary, text, StandardCharsets.UTF_8);
+            Files.move(temporary, directory.resolve(name), ATOMIC_MOVE);
+            return "exports/" + name;
+        } catch (IOException failure) {
+            removeIncompleteFile(temporary, failure);
+            throw new DataPersistenceException("Could not write storyboard report.", failure, false);
+        }
+    }
+
     private void writeSnapshot(StoryboardData data) throws IOException {
         Path temporary = Files.createTempFile(dataDirectory, "storyboard-", ".tmp");
         try {
@@ -122,12 +151,18 @@ public final class FileStore {
             }
             Files.move(temporary, snapshot, ATOMIC_MOVE, REPLACE_EXISTING);
         } catch (IOException failure) {
+            removeIncompleteFile(temporary, failure);
+            throw failure;
+        }
+    }
+
+    private static void removeIncompleteFile(Path file, IOException failure) {
+        if (file != null) {
             try {
-                Files.deleteIfExists(temporary);
+                Files.deleteIfExists(file);
             } catch (IOException cleanupFailure) {
                 failure.addSuppressed(cleanupFailure);
             }
-            throw failure;
         }
     }
 

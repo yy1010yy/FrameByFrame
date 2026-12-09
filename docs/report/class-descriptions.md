@@ -1,10 +1,10 @@
 # FrameByFrame | Java class descriptions
 
-The Java backend supports project and scene management, shot review, the four storyboard generation stages, and PNG retrieval. Report export is planned. The [class diagram](class-diagram.mmd) shows the class relationships, and the [technical design](../TECHNICAL_DESIGN.md) defines the API contracts.
+The Java backend supports project and scene management, shot review, storyboard generation, PNG retrieval and text report export. The [class diagram](class-diagram.mmd) shows the class relationships, and the [technical design](../TECHNICAL_DESIGN.md) defines the API contracts.
 
 | Class Name | Type | Purpose / Responsibility |
 |---|---|---|
-| `ReportEntry` | Abstract superclass | Defines `appendToReport(StringBuilder out)` for a record that contributes a section to a scene export. BE-11 will call it through a `ReportEntry` reference in `StoryboardService.exportScene`. |
+| `ReportEntry` | Abstract superclass | Defines `appendToReport(StringBuilder out)` for a record that contributes a section to a scene export. `StoryboardService.exportScene` invokes the overrides through `ReportEntry` references. |
 | `FilmProject` | Entity · extends `ReportEntry` | Holds a film’s ID, title, genre and synopsis. Its export override writes the project heading and summary once. A project can exist before its first scene is added. Scenes refer to it by `projectId`. |
 | `Scene` | Entity · extends `ReportEntry` | Holds the written action, title, location, time of day, optional dialogue and shared visual context. Its override writes the scene setting, action and dialogue. The scene’s ID groups its shots and determines which visual context is used for them. |
 | `Shot` | Entity · extends `ReportEntry` | Represents one numbered camera shot. It holds the action, size, angle, movement, editable frame description and local image path. Its export override writes the numbered camera plan, description and image reference, or marks the image as pending. Its stable ID keeps the illustration associated with the same shot after renumbering. |
@@ -18,7 +18,7 @@ The Java backend supports project and scene management, shot review, the four st
 | `StoryboardGeneration` | Prompt and result processing | Formats the scene and reviewed camera details for ILMU. Validates the complete shot-plan JSON into typed suggestions before the service assigns IDs or writes the snapshot. |
 | `StoryboardData` | In-memory record storage | Owns `FilmProject[] projects`, `Scene[] scenes` and `Shot[] shots`, each with its own integer count. Appends reject duplicate IDs within a record type and grow the relevant array when full. Lookup, replacement and removal locate records by stable ID. Removal compacts the array and clears its last occupied slot. `scenesForProject` keeps storage order, and `shotsForScene` sorts the selected shots by `shotNumber`. Array reads return copies. |
 | `AiClient` | AI integration | Uses `HttpURLConnection` and separate credentials from the Java environment. `generateText(prompt)` calls ILMU and returns final response text. `generateImage(prompt)` calls Cloudflare Workers AI's FLUX.1 Schnell, validates the Base64 image response and returns PNG bytes. |
-| `FileStore` | File persistence | Uses the configured data directory. `load` initialises an empty snapshot or rebuilds and validates the record arrays and counts. `save` validates the candidate and atomically replaces `storyboard.txt` after a complete write to a temporary sibling file. |
+| `FileStore` | File persistence | Loads and saves the validated snapshot, stores PNGs and writes unique UTF-8 reports. The snapshot and report writes use a temporary sibling and an atomic move. |
 | `SnapshotJson` | Snapshot codec | Uses Jackson Core to read a complete tagged record per line into typed storage and write one escaped UTF-8 JSON object per record. |
 | `InvalidInputException` | Custom exception | Signals malformed request data, a blank required field or an unsupported edit field. The handler detects malformed input itself or catches a validation failure from the service and returns HTTP 400. |
 | `RecordNotFoundException` | Custom exception | Signals that a requested project, scene or shot ID has no matching record. A lookup such as `findShot` raises it. `ApiHandler` catches it and returns HTTP 404. |
@@ -30,4 +30,4 @@ The Java backend supports project and scene management, shot review, the four st
 
 - **Ownership.** One project has zero or more scenes and one scene has zero or more shots. The arrows labelled `projectId` and `sceneId` express those logical relationships. `StoryboardData` holds the actual arrays. A lookup follows the stored parent ID.
 - **Image generation.** For a selected shot, `ApiRoutes` calls `StoryboardService.generateImage(shotId)`. The service obtains the shot and its scene, asks `AiClient` for image bytes, calls `FileStore.writeImage`, then saves the new path on the shot. The route returns the image URL after the save succeeds.
-- **Polymorphism.** The BE-02 check called `entry.appendToReport(out)` for each element of a mixed `ReportEntry[]` and verified that each subclass wrote its own section. BE-11 will use the same dispatch in the scene export.
+- **Polymorphism.** `StoryboardService.exportScene` calls `entry.appendToReport(report)` for each occupied slot in its `ReportEntry[]`. The project, scene and shots supply their own sections in the exported report.

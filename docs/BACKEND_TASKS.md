@@ -1,6 +1,6 @@
 # FrameByFrame | Backend implementation tasks
 
-**Status: 10 of 12 tasks implemented.** BE-08 through BE-10 pass the backend generation workflow. All routes below are relative to `/api`. See the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd).
+**Status: 11 of 12 tasks complete.** BE-12's Java HTTP and restart checks passed. The FE-10 GUI walkthrough is pending. All routes below are relative to `/api`. See the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd).
 
 Use the [proposed backend package layout](TECHNICAL_DESIGN.md#proposed-backend-package-layout) to locate the classes for your task and see how a request passes between them.
 
@@ -33,7 +33,7 @@ Document the code and behaviour that exist at that checkpoint. Replace proposed 
 - [x] **BE-02 · Implement model classes, typed arrays and stable identities.** Define `FilmProject`, `Scene` and `Shot` as subclasses of abstract `ReportEntry`, each overriding `appendToReport(StringBuilder out)`. Give `StoryboardData` typed arrays with `projectCount`, `sceneCount` and `shotCount`. Implement append, growth, lookup by ID, replacement, removal and ordered child selection.
   - **Depends on** the record and class designs. Can start alongside BE-01.
   - **Acceptance:** Fill and grow an array, remove a middle element and find the next record by its original ID. Counts match occupied slots and the vacated slot is clear. No Java Collections Framework container stores application records. A call through a `ReportEntry` reference produces distinct project, scene and shot text. Covers NF-03 and NF-04.
-  - **Verified** with an in-memory Java 25 check. See [inheritance and polymorphism](report/fop-requirements.md#23-inheritance-and-polymorphism) and [arrays and counters](report/fop-requirements.md#31-use-of-arrays-and-counters). The integrated export is planned for BE-11.
+  - **Verified** with an in-memory Java 25 check and the BE-11 export. See [inheritance and polymorphism](report/fop-requirements.md#23-inheritance-and-polymorphism) and [arrays and counters](report/fop-requirements.md#31-use-of-arrays-and-counters).
   - **Contribution record:** Codex implemented the record classes and array storage, ran the in-memory acceptance checks, and updated the class diagrams, report and code notes.
 
 - [x] **BE-03 · Implement snapshot save and startup reload.** Use `FileStore` for a UTF-8 `storyboard.txt` containing one tagged JSON record per line. Load into temporary arrays and validate IDs, parent links, numbering and relative paths. Serialise mutations, write a candidate snapshot to a temporary sibling file, then atomically replace the saved file before publishing the candidate.
@@ -85,10 +85,12 @@ Document the code and behaviour that exist at that checkpoint. Replace proposed 
 
 ## Phase 4 · Export and verify the integrated system
 
-- [ ] **BE-11 · Export a scene through the report hierarchy.** Implement `POST /scenes/{id}/export`. In `exportScene`, place the project, scene and ordered shots in a `ReportEntry[]` with an occupied-entry counter. Call the override through each parent reference. Write `exports/<sceneId>-<exportId>.txt` and return `reportPath` after the write succeeds.
+- [x] **BE-11 · Export a scene through the report hierarchy.** `POST /scenes/{id}/export` assembles the project, scene and ordered shots in a `ReportEntry[]` with an occupied-entry counter. It calls each override through the parent type, writes `exports/<sceneId>-<exportId>.txt` and returns `reportPath` after the write succeeds.
   - **Depends on** BE-03 and BE-06. BE-10 supplies real PNGs for checking references. Handoff to FE-09.
   - **Acceptance:** Open the exported file independently. It contains project and scene details, shot order, camera choices, edited descriptions and image paths that resolve relative to the export folder. A pending illustration is identified. An old report’s reference still resolves after regeneration. Covers FR-09 and NF-04.
 
 - [ ] **BE-12 · Verify business rules, error handling and restart recovery.** Run the [PRD checks](PRD.md) through the Java API and complete the GUI walkthrough with FE-10. Exercise each custom exception and record the throw site, catch site, HTTP response and saved state after failure.
   - **Depends on** BE-01 through BE-11. For the GUI walkthrough use FE-01 through FE-09.
   - **Acceptance:** Demonstrate `InvalidInputException` (400), `RecordNotFoundException` (404), `InvalidStoryboardException` (409), `AIServiceException` (502) and `DataPersistenceException` (500 for failed writes, 503 for an unavailable store on startup). Restart after editing and deleting shots and verify counts, ordering, descriptions and PNG associations. Record observed results for FR-01 through FR-09 and NF-01 through NF-07 in the [report checklist](report/implementation-summary.md#5-requirements-checklist).
+  - [x] **Backend verification.** The repeatable Java check exercises the HTTP routes and reopens saved data in a fresh JVM. See the [run instructions and results](report/implementation-summary.md#be-12-acceptance-results).
+  - [ ] **GUI verification.** The current React entry point has no project or storyboard screens, so the walkthrough and screenshots depend on FE-03 through FE-10.

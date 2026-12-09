@@ -1,0 +1,15 @@
+# BackendAcceptanceCheck.java
+
+This Java 25 entry point runs the BE-12 HTTP acceptance check with temporary storyboard files and fixture ILMU and Cloudflare connections. It requires one argument, an existing directory for test evidence. It starts local servers on ephemeral ports and does not make external provider calls.
+
+- `main(args)` creates an isolated data directory and an HTTP client, runs the workflow, restart and corrupt-store checks, and reports success only after all three pass.
+- `verifyWorkflow(data, ai, provider, client)` uses the Java HTTP routes to exercise project and scene ownership, shot generation and review, image regeneration, report export and deletion. The provider fixture captures requests for continuity and edited-input assertions. The method returns the saved scene and PNG evidence needed for the restart check.
+- `verifyFailedWrite(data, api, shot, image)` temporarily blocks snapshot replacement, verifies HTTP 500 and checks that the old image remains and the failed replacement is cleaned up. It restores the snapshot in a `finally` block.
+- `verifyRestart(data, client, saved)` starts `Main` in a new JVM, waits for its loopback address and verifies saved scenes, shot order, edits, image associations and report links. It stops the child process even if an assertion fails.
+- `verifyUnavailableStore(data, ai, client)` starts a separate server with a corrupt snapshot. It checks that HTTP 503 affects data routes, the health route still responds, and the corrupt file remains intact.
+- `checkReportImages(report, text, expected)` opens and decodes each PNG referenced relative to the report, checks the number of references and returns the first image path.
+- `start(storyboard)` registers the production handler and dispatcher on a local HTTP server. `baseUrl(server)` returns that server's API origin and prefix.
+- `field(body, name)` extracts a named field from a JSON object for assertions. `check(condition, message)` raises `AssertionError` on an unexpected result.
+- `SavedScene` carries route paths, report location and image bytes to the restart check. `Reply.text()` decodes a response body as UTF-8.
+- `Api.call(method, path, body, expected)` sends a request with a timeout and checks its status and credential isolation. `empty(method, path, expected)` sends a request with no body. `id(method, path, body)` extracts a created record's ID. `error(method, path, body, expected, code)` checks the structured error code and message. `png(path)` checks image headers and returns the response bytes.
+- `ProviderFixture.open(url)` returns an in-memory connection. The connection lifecycle methods perform no network I/O. `getOutputStream()` captures the request, `getResponseCode()` verifies the provider-specific authorization header and optionally returns HTTP 429, and `getInputStream()` serves the fixture response. `imageResponse()` produces a different PNG in each successful image response. `textResponse()` wraps the configured text in the ILMU response shape using Jackson.
