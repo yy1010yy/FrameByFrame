@@ -2,6 +2,8 @@
 
 `StoryboardWorkspace` opens a saved scene, displays its ordered shots and implements the FE-06 camera-plan, FE-07 description review, FE-08 illustration and FE-09 export stages.
 
+The root `storyboard-view` class scopes the design-1 scene header and responsive shot-card layout. It changes presentation only; all scene and shot records, actions and operation state stay in this component and its existing API calls.
+
 - `StoryboardWorkspaceProps` carries the Java-owned `sceneId`, optional `projectId` and a back callback. `WorkspaceState` associates loading, error or ready scene and shot data with the scene ID. `BreakdownState`, `ContextOperation` and `ExportOperation` track stage-specific requests and failures. `DescriptionOperation` records loading/error feedback by shot ID; `DescriptionBatch` records batch progress and failures. `ImageOperation` records per-shot image progress, errors and a refresh revision.
 - `orderShots(shots)` returns a copy sorted by backend `shotNumber`. `messageFor(failure)` extracts an API or JavaScript message.
 - `useEffect` requests the scene and its shot list together. Cleanup ignores late responses after unmount; a scene-ID mismatch renders loading until that scene's responses arrive.

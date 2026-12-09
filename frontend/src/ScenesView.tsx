@@ -97,7 +97,7 @@ function ScenesView({ projectId, onBack, onOpenScene }: ScenesViewProps) {
   }
 
   return (
-    <section>
+    <section className="scenes-view">
       <button className="back-link" type="button" onClick={onBack}><span aria-hidden="true">←</span> All projects</button>
 
       {currentState.status === 'loading' && (

@@ -107,11 +107,11 @@ function ProjectsView({ onOpenProject }: ProjectsViewProps) {
   }
 
   return (
-    <section>
+    <section className="projects-view">
       <div className="page-heading">
         <div>
           <p className="eyebrow">YOUR FILM WORKSPACE</p>
-          <h1>Stories start here.</h1>
+          <h1>Projects</h1>
           <p>Keep each film’s scenes and storyboards together in one place.</p>
         </div>
         <button className="button button-primary" type="button" onClick={startCreate}>＋ New project</button>

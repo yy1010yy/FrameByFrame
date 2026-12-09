@@ -325,7 +325,7 @@ function StoryboardWorkspace({ sceneId, projectId, onBack }: StoryboardWorkspace
   const exportRunning = currentExport?.status === 'loading'
 
   return (
-    <section>
+    <section className="storyboard-view">
       <button className="back-link" type="button" onClick={() => onBack(currentState.status === 'ready' ? currentState.scene.projectId : projectId)}><span aria-hidden="true">←</span> Back to scenes</button>
 
       {currentState.status === 'loading' && (
