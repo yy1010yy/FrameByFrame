@@ -76,14 +76,15 @@ The Java 25 check appended five records of each type and observed each backing a
 
 ## 3.3 Custom exception handling
 
-The exception classes and HTTP mappings are implemented. The table includes planned service and persistence cases. The BE-02 check verified `RecordNotFoundException` from in-memory record operations.
+The BE-12 Java 25 check triggered each custom exception through HTTP and compared the saved state before and after failures.
 
-| Exception | When it would be thrown | Where it would be caught | Expected handling |
+| Exception | Trigger and throw site | Catch site | Observed response and saved state |
 |---|---|---|---|
-| `InvalidInputException` | The handler receives malformed JSON or the service receives a blank required title. | `ApiHandler.handle` | Return HTTP 400. The editor identifies the input to correct and keeps the draft. |
-| `RecordNotFoundException` | A lookup such as `StoryboardData.findShot` cannot find the requested ID. | `ApiHandler.handle` | Return HTTP 404. The GUI lets the creator return to the parent list. |
-| `InvalidStoryboardException` | `StoryboardService` rejects a repeated breakdown on a scene with shots, or generation without the required saved scene action, shot plan, context or frame description. | `ApiHandler.responseFor` | Return HTTP 409 with the conflict or missing prerequisite. The existing scene and shots remain available for editing. |
-| `AIServiceException` | `AiClient` validates configuration, translates transport errors and checks provider replies. `StoryboardGeneration.readBreakdown` rejects malformed or incomplete shot plans. | `ApiHandler.responseFor` | Return HTTP 502 with an operation-specific message. The response omits provider bodies and credentials. A malformed plan saves no shots. |
-| `DataPersistenceException` | `FileStore` cannot load the snapshot, commit a change or write an export. | Startup loading logic for a failed load, or `ApiHandler.handle` for a failed request | A load failure leaves data operations unavailable (503). A failed write returns 500 and retains the last committed state. |
+| `InvalidInputException` | A truncated JSON project body caused `JsonRequests.readObject` to reject the input. | `ApiHandler.responseFor` | 400 `INVALID_INPUT`. The project list remained empty. |
+| `RecordNotFoundException` | Reading a deleted scene reached `StoryboardData.requireIndex` through `findScene`. | `ApiHandler.responseFor` | 404 `NOT_FOUND`. The deleted record stayed absent and unrelated records were still readable. |
+| `InvalidStoryboardException` | `StoryboardService.generateContext` rejected a scene with no shots. `generateBreakdown` also rejected a repeated breakdown. | `ApiHandler.responseFor` | 409 `INVALID_STORYBOARD`. The existing plan and camera edit remained saved. |
+| `AIServiceException` | `StoryboardGeneration.readBreakdown` rejected an incomplete plan, and `AiClient.post` received a fixture HTTP 429 during image regeneration. | `ApiHandler.responseFor` | 502 `AI_SERVICE_ERROR`. No partial shots were saved. Failed regeneration retained the previous PNG and edited description. |
+| `DataPersistenceException` | `FileStore.save` could not replace a blocked snapshot during regeneration. | `ApiHandler.responseFor` | 500 `PERSISTENCE_ERROR`. Java retained the previous PNG and removed the uncommitted replacement. |
+| `DataPersistenceException` | `FileStore.load` rejected a corrupt snapshot. | `StoryboardService` retains the startup failure. `ApiHandler.responseFor` catches it when a data route calls `requireAvailable`. | 503 `DATA_UNAVAILABLE` for project data. Health still returned 200 and the corrupt bytes remained intact. |
 
-**Evidence to add:** for each exception, record the actual throw site, catch site, input that triggered it and observed response. Reserve the error screenshots in [report section 4](implementation-summary.md#4-screenshots-of-output).
+The GUI error screenshots remain pending in [report section 4](implementation-summary.md#4-screenshots-of-output).

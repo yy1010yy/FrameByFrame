@@ -115,18 +115,45 @@ Shared context gives each request the same character and lighting cues. The crea
 
 ## 5. Requirements checklist
 
-**No** means the current repository has no implementation evidence for that requirement. The last column identifies the report section and evidence needed to change the answer to **Yes**. Figure numbers refer to the reserved slots above.
-
-| Requirement | Demonstrated? | Report section and evidence to add |
+| Requirement | Status | Evidence |
 |---|---|---|
-| Backend written in Java | No | §3.2 and §3.5. Cite the Java server entry point and handler, then show a successful request in Fig. 4.6. |
-| GUI frontend connected to the backend | No | §3.5, Figs. 4.1 and 4.6. Show the displayed result and matching Java response. |
+| Backend written in Java | Verified | The BE-12 check communicates over HTTP with `ApiHandler` and starts `Main` in a fresh JVM. |
+| GUI frontend connected to the backend | Pending FE-10 | The React entry point still renders a starter view. Fig. 4.6 needs a visible result and matching Java response. |
 | Plain arrays with counters (no Collections for application records) | Yes | [§3.1](fop-requirements.md#31-use-of-arrays-and-counters) records growth, deletion, stable ID lookup and the observed count changes for each record type. |
 | Inheritance and polymorphism | In-memory and export checks passed | [§2.3](fop-requirements.md#23-inheritance-and-polymorphism) records the three overrides and the parent-reference call used by BE-11. |
-| Custom exceptions thrown and caught | No | [§3.3](fop-requirements.md#33-custom-exception-handling), Fig. 4.9a–e. Cite the actual throw/catch sites and resulting error for each case. |
-| Data saved to and reloaded from files | Snapshot check passed | [§2.4 and §3.4](file-persistence.md) records the Java restart, error recovery and overlapping edit checks. The illustrated GUI walkthrough remains pending for Figs. 4.7–4.8. |
-| AI feature | No | §3.6, Figs. 4.3–4.6. Record an actual scene input, generated text, reviewed description and resulting illustration. |
-| All planned features working | No | [PRD acceptance criteria](../PRD.md), Figs. 4.1–4.9. Add pass/fail results for FR-01 through FR-09 and the checks for NF-01 through NF-07. |
+| Custom exceptions thrown and caught | Verified through Java HTTP | [§3.3](fop-requirements.md#33-custom-exception-handling) records the actual throw and catch sites, status codes and saved state. |
+| Data saved to and reloaded from files | Verified in a fresh JVM | After editing and deleting shots, the restart check restored both scenes and verified their shot order, saved context, edited text and PNG links. It also opened the earlier report on disk. |
+| AI feature | Verified through Java | [§3.6](#36-ai-feature) records the live provider run. BE-12 exercises the full HTTP workflow with deterministic provider replies and failures. |
+| All planned features working | Java criteria verified, GUI still pending | See the [BE-12 acceptance results](#be-12-acceptance-results) for the PRD checks and remaining browser evidence. |
+
+### BE-12 acceptance results
+
+The Java 25 [acceptance check](../../backend/src/test/java/com/framebyframe/ai/BackendAcceptanceCheck.java) uses temporary data and fixture ILMU and Cloudflare responses. A separate Java process reopens the saved data after the first HTTP server stops. To run it in PowerShell with Maven and Java 25, from the repository root:
+
+```powershell
+Set-Location backend
+mvn test-compile dependency:copy-dependencies
+java -cp 'target/test-classes;target/classes;target/dependency/*' com.framebyframe.ai.BackendAcceptanceCheck target
+```
+
+| PRD item | Observed result |
+|---|---|
+| FR-01 · Projects | Java HTTP passed. Created two projects, saved and reopened a synopsis edit, and deleted one project without removing the other. |
+| FR-02 · Scenes | Java HTTP passed. Created scenes under both projects with omitted dialogue, checked ownership, and verified an edit and deletion stayed within the selected project. |
+| FR-03 · Breakdown | Java HTTP passed. Saved three ordered shots, rejected a partial plan, and preserved the revised camera angle when a duplicate breakdown returned 409. |
+| FR-04 · Shared context | Java HTTP passed. The fixture observed the same saved context in both description requests and both image requests. |
+| FR-05 · Frame descriptions | Java HTTP passed. An image request used the saved edit and camera choice, and the neighbouring shot generated its own illustration. GUI review is pending. |
+| FR-06 · Illustrations | Java HTTP passed. Retrieved two distinct PNGs using their shot routes. Display in the GUI is pending. |
+| FR-07 · Shot review | Java HTTP passed. Deleting the middle shot renumbered the remaining records, retained the edit, and restored both PNG associations after restart. GUI review is pending. |
+| FR-08 · Regeneration | Java HTTP passed. Regenerated one PNG, left the other unchanged, and retained saved work after provider and snapshot errors. GUI retry is pending. |
+| FR-09 · Export | Java HTTP passed. Opened the text report independently and decoded both report-relative PNGs, including the original image after regeneration. GUI export is pending. |
+| NF-01 · Stack and connection | Java loopback HTTP and JSON responses verified. The project-edit walkthrough through React is pending. |
+| NF-02 · Credentials | The check verified that each provider receives only its own fixture credential and that neither appears in Java HTTP response bodies. Browser traffic and bundle inspection are pending. |
+| NF-03 · Arrays and counters | Verified through typed storage inspection and post-deletion record counts. See [§3.1](fop-requirements.md#31-use-of-arrays-and-counters) for capacity-growth evidence. |
+| NF-04 · Polymorphism | Verified by the export's project, scene and shot sections and the parent-reference call in [§2.3](fop-requirements.md#23-inheritance-and-polymorphism). |
+| NF-05 · Exceptions | All six HTTP responses verified, including separate save and load failures. GUI status feedback is pending. |
+| NF-06 · Local persistence | Verified in a fresh JVM with two scenes, shot counts and order, edited descriptions, PNG associations and report references. |
+| NF-07 · Usability and recovery | Pending FE-10. The React starter screen has no shot cards or retry controls to exercise. |
 
 ## 6. Challenges faced
 

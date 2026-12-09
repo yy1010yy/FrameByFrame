@@ -1,6 +1,6 @@
 # FrameByFrame | Backend implementation tasks
 
-**Status: 11 of 12 tasks implemented.** The backend generation and report export workflows have passed their local HTTP checks. All routes below are relative to `/api`. See the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd).
+**Status: 11 of 12 tasks complete.** BE-12's Java HTTP and restart checks passed. The FE-10 GUI walkthrough is pending. All routes below are relative to `/api`. See the [technical design](TECHNICAL_DESIGN.md) and [class diagram](report/class-diagram.mmd).
 
 Use the [proposed backend package layout](TECHNICAL_DESIGN.md#proposed-backend-package-layout) to locate the classes for your task and see how a request passes between them.
 
@@ -92,3 +92,5 @@ Document the code and behaviour that exist at that checkpoint. Replace proposed 
 - [ ] **BE-12 · Verify business rules, error handling and restart recovery.** Run the [PRD checks](PRD.md) through the Java API and complete the GUI walkthrough with FE-10. Exercise each custom exception and record the throw site, catch site, HTTP response and saved state after failure.
   - **Depends on** BE-01 through BE-11. For the GUI walkthrough use FE-01 through FE-09.
   - **Acceptance:** Demonstrate `InvalidInputException` (400), `RecordNotFoundException` (404), `InvalidStoryboardException` (409), `AIServiceException` (502) and `DataPersistenceException` (500 for failed writes, 503 for an unavailable store on startup). Restart after editing and deleting shots and verify counts, ordering, descriptions and PNG associations. Record observed results for FR-01 through FR-09 and NF-01 through NF-07 in the [report checklist](report/implementation-summary.md#5-requirements-checklist).
+  - [x] **Backend verification.** The repeatable Java check exercises the HTTP routes and reopens saved data in a fresh JVM. See the [run instructions and results](report/implementation-summary.md#be-12-acceptance-results).
+  - [ ] **GUI verification.** The current React entry point has no project or storyboard screens, so the walkthrough and screenshots depend on FE-03 through FE-10.
