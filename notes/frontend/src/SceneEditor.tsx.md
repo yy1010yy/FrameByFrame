@@ -1,7 +1,8 @@
 # SceneEditor.tsx
 
-`SceneEditor` is the controlled form used by `ScenesView` to create or edit a scene. It receives typed `SceneFields`, saving/error state and callbacks; it does not issue API requests itself.
+`SceneEditor` renders the create or edit form for one scene under a selected project.
 
-- `SceneEditorProps` carries create/edit mode, the current draft, save progress, error message and change/submit/cancel callbacks.
-- `SceneEditor({ ...props })` renders title, description, location, time of day and optional dialogue fields. The first four are marked required and dialogue remains optional. It forwards changes to the parent, displays validation or API failures with an alert role, and disables controls while saving.
-- On submit it passes the form event to `ScenesView`, which validates and selects the existing scene API function. Cancel delegates draft reset to the parent.
+- `SceneEditorProps.scene` is the saved scene being edited or `null` for creation. `onSave(fields)` sends editable scene fields through the parent and resolves with Java's saved `Scene`; `onCancel()` returns the editor to create mode.
+- `SceneDraft` holds title, description, location, time of day and dialogue strings. `draftFromScene(scene)` initializes the fields and converts nullable dialogue to an empty form value.
+- `submit(event)` sends those editable values, including the current dialogue string, so a PUT does not accidentally clear dialogue by omission. It disables the save action while pending, clears the draft after a successful create, and displays the error while retaining the draft on failure.
+- Native required-field validation prevents an empty title, scene description, location or time of day from being submitted. Dialogue is optional.

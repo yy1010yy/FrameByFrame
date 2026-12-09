@@ -1,8 +1,3 @@
 # index.css
 
-`index.css` provides global styles for the React application.
-
-- `:root` establishes the UI font, base colors and shared design tokens used by `App.css`.
-- The universal box-sizing rule and body minimum dimensions keep sizing predictable across viewport widths.
-- Shared button, input and link focus styles provide keyboard focus visibility; disabled buttons use a non-interactive cursor and reduced emphasis.
-- `#root` fills at least the viewport height so the page shell and footer can use the available screen space.
+`index.css` supplies global browser defaults for the React application. It selects a system sans-serif font stack, sets the page background and text rendering, applies box sizing to all elements, removes the body margin, and keeps buttons, inputs and textareas on the same font. It includes no remote font or image request and no application behavior.

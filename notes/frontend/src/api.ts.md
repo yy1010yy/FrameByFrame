@@ -16,7 +16,7 @@
 - `ApiError` extends `Error` with the backend error code and HTTP status. Views can display its `message`; network failures use `SERVER_UNREACHABLE` with a retry-oriented message.
 - `isRecord(value)` narrows a parsed JSON value to a non-array object before reading the backend error shape.
 - `pathSegment(id)` URL-encodes a record ID before adding it to a route.
-- `request<T>(path, init)` sends a request under `/api`, sets JSON content type when a body exists, returns `undefined` for a 204 without reading its body, parses JSON responses, preserves backend `{error, message}` failures, and converts connection failures or proxy 502/503 responses without a backend error payload into a retry-oriented `ApiError`.
+- `request<T>(path, init)` sends a request under `/api`, sets JSON content type when a body exists, returns `undefined` for a 204 without reading its body, parses JSON responses, preserves backend `{error, message}` failures, and converts connection failures and proxy 502/503 responses without a backend error body into a retry-oriented `ApiError`.
 - `jsonRequest(method, fields)` serializes the explicitly assembled editable fields and pairs them with the HTTP method.
 
 ## Public `api` operations
@@ -26,4 +26,7 @@
 - `listScenes(projectId)` fetches that project's scene array; `getScene(id)` fetches one scene.
 - `createScene(projectId, fields)` and `updateScene(id, fields)` send only `title`, `description`, `location`, `timeOfDay` and `dialogue`; `deleteScene(id)` handles an empty 204 response.
 - `listShots(sceneId)` fetches ordered public shots; `updateShot(id, changes)` sends only the supported editable fields; `deleteShot(id)` handles an empty 204 response.
+- `generateBreakdown(sceneId)` sends a bodyless POST to the Java breakdown route and returns the committed ordered `Shot[]`.
+- `generateSceneContext(sceneId)` sends a bodyless POST to the BE-09 context route and returns the updated scene with its saved `visualContext`.
+- `generateShotDescription(shotId)` sends a bodyless POST to the BE-09 description route and returns the updated shot with its saved `frameDescription`.
 - `generateShotImage(id)` posts to the selected shot's image route with no request body. The backend chooses and retains the local image path; the frontend only receives a public `imageUrl`.
